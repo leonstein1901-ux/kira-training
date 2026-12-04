@@ -67,3 +67,17 @@ export function dayLabel(date) {
 export function timeLabel(date) {
   return new Date(date).toLocaleTimeString('de-DE', { hour: '2-digit', minute: '2-digit' });
 }
+
+// Montag 0:00 der Woche, in der "date" liegt
+export function startOfWeek(date = new Date()) {
+  const d = new Date(date);
+  d.setHours(0, 0, 0, 0);
+  const dayFromMonday = (d.getDay() + 6) % 7;
+  d.setDate(d.getDate() - dayFromMonday);
+  return d;
+}
+
+// 3,5 statt 3.5
+export function formatAvg(n) {
+  return n.toLocaleString('de-DE', { minimumFractionDigits: 1, maximumFractionDigits: 1 });
+}

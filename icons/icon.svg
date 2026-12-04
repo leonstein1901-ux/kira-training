@@ -1,11 +1,18 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
-  <!-- Platzhalter-Icon: Pfote auf orangem Grund. Später einfach austauschen. -->
-  <rect width="512" height="512" fill="#b35400"/>
-  <g fill="#ffffff">
-    <ellipse cx="256" cy="330" rx="100" ry="85"/>
-    <ellipse cx="150" cy="220" rx="40" ry="52" transform="rotate(-20 150 220)"/>
-    <ellipse cx="215" cy="150" rx="40" ry="55" transform="rotate(-8 215 150)"/>
-    <ellipse cx="297" cy="150" rx="40" ry="55" transform="rotate(8 297 150)"/>
-    <ellipse cx="362" cy="220" rx="40" ry="52" transform="rotate(20 362 220)"/>
+  <!-- App-Icon: Neon-orange Pfote auf fast Schwarz, mit leichtem Leuchten -->
+  <defs>
+    <radialGradient id="glow" cx="50%" cy="55%" r="55%">
+      <stop offset="0" stop-color="#ff6b1a" stop-opacity="0.35"/>
+      <stop offset="1" stop-color="#ff6b1a" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <rect width="512" height="512" fill="#0b0c0e"/>
+  <rect width="512" height="512" fill="url(#glow)"/>
+  <g fill="#ff6b1a">
+    <ellipse cx="256" cy="320" rx="92" ry="78"/>
+    <ellipse cx="158" cy="218" rx="37" ry="48" transform="rotate(-20 158 218)"/>
+    <ellipse cx="218" cy="153" rx="37" ry="51" transform="rotate(-8 218 153)"/>
+    <ellipse cx="294" cy="153" rx="37" ry="51" transform="rotate(8 294 153)"/>
+    <ellipse cx="354" cy="218" rx="37" ry="48" transform="rotate(20 354 218)"/>
   </g>
 </svg>

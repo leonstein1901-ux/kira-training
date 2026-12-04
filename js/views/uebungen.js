@@ -93,12 +93,25 @@ function exerciseItem(exercise, stageUpHint = false) {
   return `
     <li>
       <a class="list-item" href="#/uebungen/${exercise.id}">
-        <span class="list-title">${escapeHtml(exercise.name)}${exercise.video_url ? ' <span class="video-badge" aria-label="mit Video">▶</span>' : ''}</span>
-        <span class="list-sub">${stageLabel(exercise)}${stage ? ` · ${escapeHtml(stage.title)}` : ''}</span>
+        <span class="exercise-row">
+          <span class="list-title">${escapeHtml(exercise.name)}${exercise.video_url ? ' <span class="video-badge" aria-label="mit Video">▶</span>' : ''}</span>
+          <span class="stage-count" aria-label="${stageLabel(exercise)}">${exercise.current_stage}<small>/${exercise.stages.length}</small></span>
+        </span>
+        <span class="list-sub">${stage ? `Stufe ${exercise.current_stage}: ${escapeHtml(stage.title)}` : stageLabel(exercise)}</span>
+        ${stageSteps(exercise)}
         ${stageUpHint ? '<span class="hint-tag">⬆️ bereit für die nächste Stufe?</span>' : ''}
       </a>
     </li>
   `;
+}
+
+// Dünner Balken: erledigte / aktuelle / offene Stufen (Stil aus der Fortschritt-Seite)
+export function stageSteps(exercise) {
+  const steps = exercise.stages.map((s) => {
+    const cls = s.number < exercise.current_stage ? 'done' : s.number === exercise.current_stage ? 'current' : '';
+    return `<span class="stage-step ${cls}"></span>`;
+  }).join('');
+  return `<span class="stage-steps" aria-hidden="true" style="--steps:${exercise.stages.length}">${steps}</span>`;
 }
 
 // ---------------------------------------------------------------------

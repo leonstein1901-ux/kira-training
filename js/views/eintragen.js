@@ -5,7 +5,7 @@
 
 import { getMember } from '../auth.js';
 import { loadExercises, loadEntries, createEntry, loadProposals, createProposal } from '../data.js';
-import { escapeHtml, showToast, toLocalInputValue } from '../utils.js';
+import { escapeHtml, showToast, toLocalInputValue, startOfWeek, formatAvg } from '../utils.js';
 import { ratingField, distractionField, noteField, timeField } from './entry-fields.js';
 import { stageUpReady, HINT_COUNT } from '../stage-hint.js';
 
@@ -34,6 +34,7 @@ export async function renderEintragen(container) {
     </label>`).join('');
 
   container.innerHTML = `
+    <section class="week-stats" id="week-stats">${weekStats(recentEntries, member.id)}</section>
     <div id="stage-hint"></div>
     <form id="quick-form" class="quick-form">
       <fieldset class="field">
@@ -91,6 +92,7 @@ export async function renderEintragen(container) {
         ? `✓ Gespeichert: ${exercise.name}`
         : `✓ Gespeichert – wird hochgeladen, sobald Internet da ist`);
       recentEntries.unshift(entry);
+      container.querySelector('#week-stats').innerHTML = weekStats(recentEntries, member.id);
       showStageHint(container.querySelector('#stage-hint'), exercise, recentEntries);
       // Formular leeren für den nächsten Eintrag
       form.reset();
@@ -166,4 +168,20 @@ async function showStageHint(box, exercise, entries) {
       event.target.disabled = false;
     }
   });
+}
+
+// Drei Kacheln "Diese Woche": Trainings der Familie, eigene, Ø Bewertung.
+// (Bewusst keine Serien / "Tage am Stück" – kein Druck.)
+function weekStats(entries, memberId) {
+  const since = startOfWeek().toISOString();
+  const week = entries.filter((e) => e.trained_at >= since);
+  const mine = week.filter((e) => e.member_id === memberId).length;
+  const avg = week.length ? formatAvg(week.reduce((sum, e) => sum + e.rating, 0) / week.length) : '–';
+  return `
+    <h2 class="week-stats-title">Diese Woche</h2>
+    <div class="stats">
+      <div class="stat accent"><span class="stat-value">${week.length}</span><span class="stat-label">Familie</span></div>
+      <div class="stat"><span class="stat-value">${mine}</span><span class="stat-label">Du</span></div>
+      <div class="stat"><span class="stat-value">${avg}</span><span class="stat-label">Ø Bewertung</span></div>
+    </div>`;
 }

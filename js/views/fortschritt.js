@@ -8,8 +8,8 @@
 
 import { Chart } from '../vendor/chart.js';
 import { loadExercises, loadMembers, loadEntriesSince } from '../data.js';
-import { escapeHtml } from '../utils.js';
-import { stageLabel } from './uebungen.js';
+import { escapeHtml, startOfWeek, formatAvg } from '../utils.js';
+import { stageLabel, stageSteps } from './uebungen.js';
 
 const WEEKS = 12;
 const DAYS_PER_PERSON = 30;
@@ -101,12 +101,7 @@ export async function renderFortschritt(container) {
 }
 
 function exerciseCard({ exercise, averages, count, last }, index) {
-  const total = exercise.stages.length;
   const stage = exercise.stages.find((s) => s.number === exercise.current_stage);
-  const steps = exercise.stages.map((s) => {
-    const cls = s.number < exercise.current_stage ? 'done' : s.number === exercise.current_stage ? 'current' : '';
-    return `<span class="stage-step ${cls}"></span>`;
-  }).join('');
   const thisWeek = averages[averages.length - 1];
 
   return `
@@ -116,7 +111,7 @@ function exerciseCard({ exercise, averages, count, last }, index) {
         <span class="muted">›</span>
       </a>
       <p class="stage-line"><strong>${stageLabel(exercise)}</strong>${stage ? ` · ${escapeHtml(stage.title)}` : ''}</p>
-      <div class="stage-steps" aria-hidden="true" style="--steps:${total}">${steps}</div>
+      ${stageSteps(exercise)}
       ${count === 0
         ? `<p class="muted">${last ? 'In den letzten 12 Wochen nicht trainiert.' : 'Noch nicht trainiert.'}</p>`
         : `<p class="muted">${count} ${count === 1 ? 'Training' : 'Trainings'} in ${WEEKS} Wochen${
@@ -154,7 +149,7 @@ function peopleChart(canvas, perPerson, c) {
       },
       scales: {
         x: { beginAtZero: true, ticks: { precision: 0, color: c.muted }, grid: { color: c.grid } },
-        y: { ticks: { color: c.text, font: { size: 15 } }, grid: { display: false } },
+        y: { ticks: { color: c.text, font: { family: 'Barlow Condensed', size: 18, weight: '700' } }, grid: { display: false } },
       },
     },
   });
@@ -168,7 +163,17 @@ function weekChart(canvas, weeks, averages, c) {
       datasets: [{
         data: averages.map((a) => a.avg),
         borderColor: c.accent,
-        backgroundColor: c.accent,
+        pointBackgroundColor: c.accent,
+        fill: 'origin',
+        backgroundColor: (context) => {
+          // Orange Verlauf nach unten auslaufend
+          const { ctx, chartArea } = context.chart;
+          if (!chartArea) return 'transparent';
+          const gradient = ctx.createLinearGradient(0, chartArea.top, 0, chartArea.bottom);
+          gradient.addColorStop(0, 'rgba(255, 107, 26, 0.35)');
+          gradient.addColorStop(1, 'rgba(255, 107, 26, 0)');
+          return gradient;
+        },
         pointRadius: 4,
         pointHoverRadius: 6,
         borderWidth: 3,
@@ -199,26 +204,9 @@ function weekChart(canvas, weeks, averages, c) {
   });
 }
 
-// Farben aus dem CSS holen, damit Hell- und Dunkelmodus passen
+// Farben aus dem CSS holen (stehen dort als Variablen)
 function themeColors() {
   const css = getComputedStyle(document.documentElement);
   const get = (name) => css.getPropertyValue(name).trim();
   return { accent: get('--accent'), text: get('--text'), muted: get('--text-muted'), grid: get('--border') };
-}
-
-// ---------------------------------------------------------------------
-// Hilfen
-// ---------------------------------------------------------------------
-
-// Montag 0:00 der Woche, in der "date" liegt
-function startOfWeek(date) {
-  const d = new Date(date);
-  d.setHours(0, 0, 0, 0);
-  const dayFromMonday = (d.getDay() + 6) % 7;
-  d.setDate(d.getDate() - dayFromMonday);
-  return d;
-}
-
-function formatAvg(n) {
-  return n.toLocaleString('de-DE', { minimumFractionDigits: 1, maximumFractionDigits: 1 });
 }

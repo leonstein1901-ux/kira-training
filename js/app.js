@@ -111,7 +111,7 @@ function showApp() {
 function updateUserButton() {
   const member = getMember();
   document.getElementById('user-button').innerHTML =
-    `<span aria-hidden="true">👤</span> ${escapeHtml(member.display_name)}`;
+    `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg>${escapeHtml(member.display_name)}`;
 }
 
 // Tipp auf den eigenen Namen oben rechts: Person wechseln

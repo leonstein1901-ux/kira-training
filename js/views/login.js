@@ -3,6 +3,15 @@
 import { lookupFamily, joinFamily } from '../auth.js';
 import { escapeHtml } from '../utils.js';
 
+// Pfote fürs Logo (gleiche Form wie das App-Icon)
+const PAW = `<svg viewBox="0 0 512 512" width="56" height="56" fill="#0b0c0e">
+  <ellipse cx="256" cy="320" rx="92" ry="78"/>
+  <ellipse cx="158" cy="218" rx="37" ry="48" transform="rotate(-20 158 218)"/>
+  <ellipse cx="218" cy="153" rx="37" ry="51" transform="rotate(-8 218 153)"/>
+  <ellipse cx="294" cy="153" rx="37" ry="51" transform="rotate(8 294 153)"/>
+  <ellipse cx="354" cy="218" rx="37" ry="48" transform="rotate(20 354 218)"/>
+</svg>`;
+
 // container: das Element, in das gezeichnet wird
 // onDone:    wird aufgerufen, sobald die Anmeldung geklappt hat
 export function renderLogin(container, onDone) {
@@ -12,7 +21,7 @@ export function renderLogin(container, onDone) {
   function showCodeStep(errorText = '', previousCode = '') {
     container.innerHTML = `
       <section class="login">
-        <div class="login-logo" aria-hidden="true">🐾</div>
+        <div class="login-logo" aria-hidden="true">${PAW}</div>
         <h2>Willkommen bei Kira Training</h2>
         ${installHint()}
         <form id="code-form" class="stack">
@@ -102,6 +111,6 @@ function installHint() {
     <div class="stage-hint">
       <p><strong>📲 Erst aufs iPhone holen, dann anmelden</strong><br>
       Unten auf ⋯ → Teilen → „Zum Home-Bildschirm“. Danach die App über das Pfoten-Symbol öffnen und dort anmelden.</p>
-      <a href="anleitung.html" class="btn btn-secondary">Schritt-für-Schritt-Anleitung</a>
+      <a href="anleitung.html" class="btn btn-secondary">Anleitung ansehen</a>
     </div>`;
 }
