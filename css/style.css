@@ -251,3 +251,176 @@ select:focus {
   font-size: 56px;
   text-align: center;
 }
+
+/* ===== Allgemeine Textbausteine ===== */
+.muted { color: var(--text-muted); }
+.small { font-size: 15px; }
+.prewrap { white-space: pre-line; }
+.empty { color: var(--text-muted); text-align: center; padding: 24px 0; }
+
+.notice {
+  background: var(--surface);
+  border-left: 4px solid var(--accent);
+  border-radius: 8px;
+  padding: 12px 14px;
+  font-weight: 600;
+}
+
+h3 { margin: 24px 0 8px; font-size: 20px; }
+
+.back-link {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--tap);
+  color: var(--accent);
+  font-weight: 600;
+  text-decoration: none;
+  margin-bottom: 4px;
+}
+
+a.btn { text-decoration: none; }
+
+.btn-secondary {
+  background: transparent;
+  color: var(--accent);
+  border-color: var(--accent);
+}
+
+.btn-icon {
+  min-width: var(--tap);
+  min-height: var(--tap);
+  border: none;
+  background: none;
+  color: var(--text-muted);
+  font-size: 20px;
+  cursor: pointer;
+}
+
+.pill {
+  display: inline-block;
+  margin-left: 6px;
+  padding: 2px 10px;
+  border-radius: 999px;
+  background: var(--accent);
+  color: var(--accent-text);
+  font-size: 13px;
+  font-weight: 700;
+  vertical-align: middle;
+}
+
+/* ===== Listen (z. B. Übungen) ===== */
+.list {
+  list-style: none;
+  margin: 16px 0 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.list-item {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-height: 64px;
+  justify-content: center;
+  padding: 12px 16px;
+  background: var(--surface);
+  border-radius: var(--radius);
+  color: var(--text);
+  text-decoration: none;
+}
+
+.list-item:active { outline: 2px solid var(--accent); }
+.list-title { font-weight: 700; font-size: 19px; }
+.list-sub { color: var(--text-muted); font-size: 15px; }
+
+.archive { margin-top: 28px; }
+.archive summary {
+  min-height: var(--tap);
+  display: flex;
+  align-items: center;
+  font-weight: 700;
+  color: var(--text-muted);
+  cursor: pointer;
+}
+.archive .list-item { opacity: 0.75; }
+
+/* ===== Übungs-Details: Stufen ===== */
+.big-stage {
+  font-size: 22px;
+  font-weight: 800;
+  color: var(--accent);
+  margin: 8px 0;
+}
+
+.stages {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.stage {
+  display: flex;
+  gap: 12px;
+  align-items: flex-start;
+  padding: 12px;
+  border-radius: var(--radius);
+  background: var(--surface);
+}
+
+.stage-marker {
+  flex: none;
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: 800;
+  border: 2px solid var(--border);
+  color: var(--text-muted);
+}
+
+.stage-title { font-weight: 700; }
+.stage-desc { margin: 4px 0 0; color: var(--text-muted); white-space: pre-line; }
+
+.stage-current { outline: 2px solid var(--accent); }
+.stage-current .stage-marker { background: var(--accent); border-color: var(--accent); color: var(--accent-text); }
+.stage-done .stage-marker { border-color: var(--accent); color: var(--accent); }
+.stage-todo { opacity: 0.8; }
+
+/* ===== Formular: Stufen eingeben ===== */
+.stage-inputs {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.stage-input {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 12px;
+  border: 2px dashed var(--border);
+  border-radius: var(--radius);
+}
+
+.stage-input-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-weight: 700;
+}
+
+textarea { resize: vertical; }
+
+/* Überschriften in Formularen: weniger Abstand (die .stack-Lücke reicht) */
+.stack h3 { margin: 12px 0 0; }
+.stack h3 + p { margin: 0; }

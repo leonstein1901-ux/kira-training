@@ -1,62 +1,63 @@
 // Einstiegspunkt der App.
 // - Ist das Gerät noch nicht angemeldet, kommt zuerst der Anmeldebildschirm.
 // - Sonst: Navigation unten + die jeweilige Seite.
+//
+// Adressen (Hash-Routing), z. B.:
+//   #/eintragen            -> Seite "eintragen"
+//   #/uebungen/neu         -> Seite "uebungen", Parameter ["neu"]
+//   #/uebungen/<id>        -> Seite "uebungen", Parameter ["<id>"]
 
 import { getMember, verifyMember, forgetMember } from './auth.js';
 import { renderLogin } from './views/login.js';
+import { renderUebungen } from './views/uebungen.js';
 import { escapeHtml } from './utils.js';
 
-// Jede Seite hat einen Titel und eine Funktion, die ihren Inhalt (HTML) liefert.
-// In den späteren Schritten ersetzen wir die Platzhalter durch echte Seiten,
-// jeweils in einer eigenen Datei (z. B. js/views/eintragen.js).
+// Jede Seite: Titel (für Tab und Kopfzeile) + Funktion, die sie zeichnet.
+// render(container, params) darf async sein und gibt optional einen
+// eigenen Titel zurück (z. B. den Namen einer Übung).
 const routes = {
   eintragen: {
     title: 'Eintragen',
-    render: () => placeholder('Hier kommt der Schnell-Eintrag hin (Schritt 5).'),
+    render: placeholder('Hier kommt der Schnell-Eintrag hin (Schritt 5).'),
   },
   tagebuch: {
     title: 'Tagebuch',
-    render: () => placeholder('Hier erscheinen alle Trainingseinträge (Schritt 5).'),
+    render: placeholder('Hier erscheinen alle Trainingseinträge (Schritt 5).'),
   },
   uebungen: {
     title: 'Übungen',
-    render: () => placeholder('Hier werden Übungen angelegt und verwaltet (Schritt 4).'),
+    render: renderUebungen,
   },
   fortschritt: {
     title: 'Fortschritt',
-    render: () => placeholder('Hier erscheinen Diagramme und Zähler (Schritt 7).'),
+    render: placeholder('Hier erscheinen Diagramme und Zähler (Schritt 7).'),
   },
 };
 
 const DEFAULT_ROUTE = 'eintragen';
 
 function placeholder(text) {
-  return `
-    <section class="card">
-      <p>${text}</p>
-    </section>
-  `;
+  return (container) => {
+    container.innerHTML = `<section class="card"><p>${text}</p></section>`;
+  };
 }
 
-// Liest die aktuelle Seite aus der Adresse, z. B. "#/tagebuch" -> "tagebuch"
+// Liest die Adresse, z. B. "#/uebungen/neu" -> { name: "uebungen", params: ["neu"] }
 function currentRoute() {
-  const name = location.hash.replace(/^#\//, '');
-  return routes[name] ? name : DEFAULT_ROUTE;
+  const [name, ...params] = location.hash.replace(/^#\/?/, '').split('/');
+  return routes[name] ? { name, params } : { name: DEFAULT_ROUTE, params: [] };
 }
+
+// Zählt mit, damit eine langsame alte Seite keine neuere überschreibt
+let renderCounter = 0;
 
 // Zeigt die aktuelle Seite an und markiert den passenden Tab
-function render() {
+async function render() {
   if (!getMember()) return;   // nicht angemeldet -> Anmeldebildschirm bleibt
 
-  const name = currentRoute();
+  const { name, params } = currentRoute();
   const route = routes[name];
-
-  document.getElementById('page-title').textContent = route.title;
-  document.title = `${route.title} · Kira Training`;
-
-  const view = document.getElementById('view');
-  view.innerHTML = route.render();
-  view.scrollTop = 0;
+  const myRender = ++renderCounter;
 
   document.querySelectorAll('.tabbar a').forEach((link) => {
     const active = link.dataset.route === name;
@@ -64,6 +65,30 @@ function render() {
     if (active) link.setAttribute('aria-current', 'page');
     else link.removeAttribute('aria-current');
   });
+
+  setTitle(route.title);
+  const view = document.getElementById('view');
+  view.innerHTML = '<p class="muted">Lädt …</p>';
+  window.scrollTo(0, 0);
+
+  // Jede Seite zeichnet in einen eigenen, neuen Container. Erst wenn sie
+  // fertig ist (und noch aktuell), wird er angezeigt.
+  const container = document.createElement('div');
+  try {
+    const customTitle = await route.render(container, params);
+    if (myRender !== renderCounter) return;   // inzwischen woanders hin navigiert
+    if (customTitle) setTitle(customTitle);
+  } catch (err) {
+    console.error(err);
+    if (myRender !== renderCounter) return;
+    container.innerHTML = `<p class="error">Fehler beim Laden: ${escapeHtml(err.message)}</p>`;
+  }
+  view.replaceChildren(container);
+}
+
+function setTitle(title) {
+  document.getElementById('page-title').textContent = title;
+  document.title = `${title} · Kira Training`;
 }
 
 // Anmeldebildschirm zeigen (ohne Navigation unten)
@@ -77,10 +102,14 @@ function showLogin() {
 // Die eigentliche App zeigen
 function showApp() {
   document.body.classList.remove('logged-out');
+  updateUserButton();
+  render();
+}
+
+function updateUserButton() {
   const member = getMember();
   document.getElementById('user-button').innerHTML =
     `<span aria-hidden="true">👤</span> ${escapeHtml(member.display_name)}`;
-  render();
 }
 
 // Tipp auf den eigenen Namen oben rechts: Person wechseln
@@ -103,7 +132,7 @@ if (getMember()) {
       forgetMember();
       showLogin();
     } else if (status === 'ok') {
-      showApp();   // falls sich z. B. der Name geändert hat
+      updateUserButton();   // falls sich z. B. der Name geändert hat
     }
   });
 } else {
