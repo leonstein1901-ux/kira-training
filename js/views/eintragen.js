@@ -10,7 +10,7 @@ import { ratingField, distractionField, noteField, timeField } from './entry-fie
 
 export async function renderEintragen(container) {
   const member = getMember();
-  const [exercises, recentEntries] = await Promise.all([
+  const [exercises, { entries: recentEntries }] = await Promise.all([
     loadExercises(),
     loadEntries({ limit: 200 }),
   ]);
@@ -84,8 +84,10 @@ export async function renderEintragen(container) {
     saveButton.disabled = true;
     form.querySelector('#form-error').textContent = '';
     try {
-      await createEntry(entry);
-      showToast(`✓ Gespeichert: ${exercise.name}`);
+      const uploaded = await createEntry(entry);
+      showToast(uploaded
+        ? `✓ Gespeichert: ${exercise.name}`
+        : `✓ Gespeichert – wird hochgeladen, sobald Internet da ist`);
       // Formular leeren für den nächsten Eintrag
       form.reset();
       timeChanged = false;

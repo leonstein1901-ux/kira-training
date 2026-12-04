@@ -48,6 +48,7 @@ async function renderList(container) {
         ${members.map((m) => `<option value="${m.id}">${escapeHtml(m.display_name)}</option>`).join('')}
       </select>
     </div>
+    <p class="notice" id="offline-note" hidden>Offline – du siehst die zuletzt gespeicherten Einträge.</p>
     <div id="entry-list"></div>
     <button type="button" id="more" class="btn btn-secondary" hidden>Mehr laden</button>
   `;
@@ -56,6 +57,7 @@ async function renderList(container) {
   const memberSelect = container.querySelector('#filter-member');
   const listBox = container.querySelector('#entry-list');
   const moreButton = container.querySelector('#more');
+  const offlineNote = container.querySelector('#offline-note');
   exerciseSelect.value = filter.exerciseId || '';
   memberSelect.value = filter.memberId || '';
 
@@ -66,7 +68,7 @@ async function renderList(container) {
     const myLoad = ++loadCounter;
     const offset = reset ? 0 : entries.length;
     moreButton.disabled = true;
-    const page = await loadEntries({
+    const { entries: page, offline } = await loadEntries({
       exerciseId: exerciseSelect.value || undefined,
       memberId: memberSelect.value || undefined,
       offset,
@@ -77,7 +79,8 @@ async function renderList(container) {
     listBox.innerHTML = entries.length
       ? renderGroups(entries, exerciseById, memberById, me.id)
       : '<p class="empty">Keine Einträge gefunden.</p>';
-    moreButton.hidden = page.length < PAGE_SIZE;
+    moreButton.hidden = offline || page.length < PAGE_SIZE;
+    offlineNote.hidden = !offline;
     moreButton.disabled = false;
   }
 
@@ -132,7 +135,7 @@ function entryItem(entry, exercise, member, isOwn) {
     </div>
     ${entry.note ? `<p class="entry-note">${escapeHtml(entry.note)}</p>` : ''}
     <div class="entry-foot muted">
-      ${escapeHtml(member?.display_name ?? '?')}${isOwn ? ' · <span class="edit-hint">bearbeiten ›</span>' : ''}
+      ${escapeHtml(member?.display_name ?? '?')}${entry._pending ? ' · <span class="pending">⏳ wird hochgeladen</span>' : ''}${isOwn ? ' · <span class="edit-hint">bearbeiten ›</span>' : ''}
     </div>`;
 
   // Eigene Einträge sind antippbar (bearbeiten), fremde nur zum Ansehen
@@ -188,7 +191,7 @@ async function renderEdit(container, id) {
           ? new Date(form.trainedAt.value).toISOString()
           : entry.trained_at,
       });
-      showToast('✓ Änderungen gespeichert');
+      showToast(navigator.onLine ? '✓ Änderungen gespeichert' : '✓ Gespeichert – wird später hochgeladen');
       location.hash = '#/tagebuch';
     } catch (err) {
       errorBox.textContent = err.message;

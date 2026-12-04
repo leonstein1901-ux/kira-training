@@ -13,6 +13,8 @@ import { renderUebungen } from './views/uebungen.js';
 import { renderEintragen } from './views/eintragen.js';
 import { renderTagebuch } from './views/tagebuch.js';
 import { escapeHtml } from './utils.js';
+import { syncNow, pendingCount } from './data.js';
+import { queueAll } from './store.js';
 
 // Jede Seite: Titel (für Tab und Kopfzeile) + Funktion, die sie zeichnet.
 // render(container, params) darf async sein und gibt optional einen
@@ -106,6 +108,7 @@ function showApp() {
   document.body.classList.remove('logged-out');
   updateUserButton();
   render();
+  syncAndRefresh();
 }
 
 function updateUserButton() {
@@ -124,6 +127,45 @@ document.getElementById('user-button').addEventListener('click', () => {
 });
 
 window.addEventListener('hashchange', render);
+
+// ---------------------------------------------------------------------
+// Offline-Hinweis und automatisches Hochladen
+// ---------------------------------------------------------------------
+
+async function updateSyncBanner() {
+  const banner = document.getElementById('sync-banner');
+  const count = await pendingCount();
+  const failed = (await queueAll()).find((op) => op.error);
+  const n = count === 1 ? '1 Eintrag wartet' : `${count} Einträge warten`;
+
+  let text = '';
+  if (failed) text = `⚠️ Ein Eintrag konnte nicht hochgeladen werden: ${failed.error}`;
+  else if (!navigator.onLine) text = count ? `📴 Offline · ${n} auf Upload` : '📴 Offline';
+  else if (count) text = `⏳ ${n} auf Upload …`;
+
+  banner.textContent = text;
+  banner.hidden = !text || !getMember();
+  banner.classList.toggle('sync-error', Boolean(failed));
+}
+
+async function syncAndRefresh() {
+  if (!getMember()) return;
+  const before = await pendingCount();
+  await syncNow();
+  const after = await pendingCount();
+  updateSyncBanner();
+  // Wurde etwas hochgeladen, aktuelle Seite neu zeichnen (z. B. Tagebuch)
+  if (after < before && !location.hash.match(/^#\/(tagebuch|uebungen)\/./)) render();
+}
+
+window.addEventListener('kira:queue', updateSyncBanner);
+window.addEventListener('offline', updateSyncBanner);
+window.addEventListener('online', syncAndRefresh);
+document.addEventListener('visibilitychange', () => {
+  if (document.visibilityState === 'visible') syncAndRefresh();
+});
+// Sicherheitsnetz: jede Minute nachsehen, falls noch etwas wartet
+setInterval(async () => { if (await pendingCount()) syncAndRefresh(); }, 60000);
 
 // Start
 if (getMember()) {
