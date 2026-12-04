@@ -125,6 +125,31 @@ export async function loadEntries({ exerciseId, memberId, offset = 0, limit = 50
   return { entries, offline };
 }
 
+// Alle Einträge seit einem Datum (für die Fortschritts-Seite).
+// Offline: das zuletzt Geladene vom Gerät. Ergebnis: { entries, offline }
+export async function loadEntriesSince(sinceIso) {
+  const ops = await queueAll();
+  let entries;
+  let offline = false;
+  try {
+    const { data, error } = await supabase
+      .from('entries')
+      .select('id, exercise_id, stage_number, member_id, rating, distraction, trained_at, created_at')
+      .gte('trained_at', sinceIso)
+      .order('trained_at', { ascending: false })
+      .limit(5000);
+    if (error) throw error;
+    entries = data;
+    await cacheSet('progress-entries', data);
+  } catch (err) {
+    if (!isNetworkError(err)) throw new Error(friendlyError(err));
+    offline = true;
+    entries = ((await cacheGet('progress-entries')) || (await cacheGet('entries')) || []);
+  }
+  entries = applyPending(entries, ops).filter((e) => e.trained_at >= sinceIso);
+  return { entries, offline };
+}
+
 // Ausstehende Warteschlange auf eine Liste von Einträgen anwenden
 function applyPending(entries, ops) {
   const byId = new Map(entries.map((e) => [e.id, e]));

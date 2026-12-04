@@ -665,3 +665,20 @@ select {
 }
 .sync-banner.sync-error { color: var(--danger); }
 .pending { color: var(--accent); font-weight: 600; }
+
+/* ===== Fortschritt (Schritt 7) ===== */
+.progress-card { display: flex; flex-direction: column; gap: 8px; margin-bottom: 12px; }
+.progress-card h2 { margin: 0; font-size: 17px; }
+.big-number { font-size: 40px; font-weight: 700; color: var(--text) !important; line-height: 1.1; }
+.section-title { font-size: 19px; margin: 20px 0 10px; }
+.section-title small { font-size: 14px; font-weight: 400; }
+.progress-head {
+  display: flex; justify-content: space-between; align-items: center;
+  min-height: var(--tap); color: var(--text); text-decoration: none; font-size: 18px;
+}
+.stage-line { color: var(--text) !important; }
+.stage-steps { display: grid; grid-template-columns: repeat(var(--steps), 1fr); gap: 4px; }
+.stage-step { height: 8px; border-radius: 4px; background: var(--border); }
+.stage-step.done { background: var(--accent); opacity: .55; }
+.stage-step.current { background: var(--accent); }
+.chart-box { position: relative; width: 100%; }

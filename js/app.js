@@ -12,6 +12,7 @@ import { renderLogin } from './views/login.js';
 import { renderUebungen } from './views/uebungen.js';
 import { renderEintragen } from './views/eintragen.js';
 import { renderTagebuch } from './views/tagebuch.js';
+import { renderFortschritt } from './views/fortschritt.js';
 import { escapeHtml } from './utils.js';
 import { syncNow, pendingCount } from './data.js';
 import { queueAll } from './store.js';
@@ -34,17 +35,11 @@ const routes = {
   },
   fortschritt: {
     title: 'Fortschritt',
-    render: placeholder('Hier erscheinen Diagramme und Zähler (Schritt 7).'),
+    render: renderFortschritt,
   },
 };
 
 const DEFAULT_ROUTE = 'eintragen';
-
-function placeholder(text) {
-  return (container) => {
-    container.innerHTML = `<section class="card"><p>${text}</p></section>`;
-  };
-}
 
 // Liest die Adresse, z. B. "#/uebungen/neu" -> { name: "uebungen", params: ["neu"] }
 function currentRoute() {
