@@ -599,3 +599,16 @@ grant execute on function
   cast_vote(uuid, text),
   resolve_proposals()
 to authenticated;
+
+
+-- ---------------------------------------------------------------------
+-- 8. Rechte für Tabellen
+--    Neue Supabase-Projekte vergeben diese nicht mehr automatisch.
+--    Welche ZEILEN man sehen/ändern darf, regeln die RLS-Regeln oben.
+-- ---------------------------------------------------------------------
+
+grant usage on schema public to authenticated;
+grant select on families, members, member_devices, dogs, exercises,
+                stages, entries, proposals, votes to authenticated;
+grant insert, update, delete on entries to authenticated;
+revoke all on all tables in schema public from anon;
