@@ -17,6 +17,12 @@ export function friendlyError(error) {
   if (!navigator.onLine || /Failed to fetch|NetworkError|Load failed/i.test(msg)) {
     return 'Keine Internetverbindung. Bitte später nochmal versuchen.';
   }
+  if (/anonymous sign-ins are disabled/i.test(msg)) {
+    return 'Anmeldung ist in Supabase noch nicht freigeschaltet (Authentication → Sign In / Providers → „Allow anonymous sign-ins“).';
+  }
+  if (/rate limit/i.test(msg)) {
+    return 'Zu viele Anmeldeversuche. Bitte in ein paar Minuten nochmal versuchen.';
+  }
   // Meldungen aus unseren Datenbankfunktionen sind schon auf Deutsch
   return msg;
 }
