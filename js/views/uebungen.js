@@ -2,15 +2,41 @@
 //   #/uebungen          -> Übersicht (aktive Übungen + Archiv)
 //   #/uebungen/neu      -> Formular für eine neue Übung
 //   #/uebungen/<id>     -> Details einer Übung mit allen Stufen
+//   #/uebungen/<id>/aendern -> Änderung vorschlagen (Abstimmung)
+//   #/uebungen/abstimmungen -> alle Abstimmungen (siehe abstimmungen.js)
 
-import { loadExercises, loadExercise, createExercise, loadMembers } from '../data.js';
-import { escapeHtml } from '../utils.js';
+import { getMember } from '../auth.js';
+import {
+  loadExercises, loadExercise, createExercise, loadMembers,
+  loadEntries, loadProposals, createProposal, resolveProposals,
+} from '../data.js';
+import { escapeHtml, showToast } from '../utils.js';
+import { stageUpReady, HINT_COUNT } from '../stage-hint.js';
+import { renderAbstimmungen, proposalCard, bindVoteButtons, waitingForMe } from './abstimmungen.js';
 
 export async function renderUebungen(container, params) {
-  const [sub] = params;
+  const [sub, action] = params;
   if (sub === 'neu') return renderNewForm(container);
+  if (sub === 'abstimmungen') return renderAbstimmungen(container);
+  if (sub && action === 'aendern') return renderEditForm(container, sub);
   if (sub) return renderDetail(container, sub);
   return renderList(container);
+}
+
+// Vorschläge laden – ohne Netz und ohne Speicher einfach keine
+async function proposalsOrEmpty() {
+  try {
+    return await loadProposals();
+  } catch {
+    return [];
+  }
+}
+
+// Nach einem neuen Vorschlag: passende Meldung
+function proposalToast(status) {
+  showToast(status === 'accepted'
+    ? '✓ Angenommen – du bist gerade allein in der Familie, deine Stimme reicht.'
+    : '🗳️ Abstimmung gestartet – die Familie hat 3 Tage Zeit.');
 }
 
 // "Stufe 2 von 4"
@@ -23,7 +49,13 @@ export function stageLabel(exercise) {
 // ---------------------------------------------------------------------
 
 async function renderList(container) {
-  const exercises = await loadExercises();
+  await resolveProposals();
+  const [exercises, proposals, { entries }] = await Promise.all([
+    loadExercises(), proposalsOrEmpty(), loadEntries({ limit: 200 }),
+  ]);
+  const openCount = proposals.filter((p) => p.status === 'open').length;
+  const forMe = waitingForMe(proposals, getMember().id);
+  const ready = (exercise) => stageUpReady(exercise, entries, proposals);
   const active = exercises.filter((e) => !e.archived);
   const archived = exercises.filter((e) => e.archived);
 
@@ -33,27 +65,33 @@ async function renderList(container) {
       📖 <span><strong>Trainingsplan lesen</strong><br>
       <small>Grundregeln · Signalwörter · was 1–5 bedeutet</small></span>
     </a>
+    <a href="#/uebungen/abstimmungen" class="plan-link vote-link ${forMe ? 'attention' : ''}">
+      🗳️ <span><strong>Abstimmungen</strong><br>
+      <small>${openCount === 0 ? 'Gerade läuft keine'
+        : `${openCount} offen${forMe ? ` · <strong>${forMe} ${forMe === 1 ? 'wartet' : 'warten'} auf dich</strong>` : ''}`}</small></span>
+    </a>
     <a href="#/uebungen/neu" class="btn btn-primary">＋ Neue Übung</a>
 
     ${active.length === 0
       ? `<p class="empty">Noch keine Übungen. Leg die erste an!</p>`
-      : `<ul class="list">${active.map(exerciseItem).join('')}</ul>`}
+      : `<ul class="list">${active.map((e) => exerciseItem(e, ready(e))).join('')}</ul>`}
 
     ${archived.length > 0 ? `
       <details class="archive">
         <summary>Archiv (${archived.length})</summary>
-        <ul class="list">${archived.map(exerciseItem).join('')}</ul>
+        <ul class="list">${archived.map((e) => exerciseItem(e)).join('')}</ul>
       </details>` : ''}
   `;
 }
 
-function exerciseItem(exercise) {
+function exerciseItem(exercise, stageUpHint = false) {
   const stage = exercise.stages.find((s) => s.number === exercise.current_stage);
   return `
     <li>
       <a class="list-item" href="#/uebungen/${exercise.id}">
         <span class="list-title">${escapeHtml(exercise.name)}${exercise.video_url ? ' <span class="video-badge" aria-label="mit Video">▶</span>' : ''}</span>
         <span class="list-sub">${stageLabel(exercise)}${stage ? ` · ${escapeHtml(stage.title)}` : ''}</span>
+        ${stageUpHint ? '<span class="hint-tag">⬆️ bereit für die nächste Stufe?</span>' : ''}
       </a>
     </li>
   `;
@@ -64,7 +102,11 @@ function exerciseItem(exercise) {
 // ---------------------------------------------------------------------
 
 async function renderDetail(container, id) {
-  const [exercise, members] = await Promise.all([loadExercise(id), loadMembers()]);
+  await resolveProposals();
+  const [exercise, members, exercises, proposals, { entries }] = await Promise.all([
+    loadExercise(id), loadMembers(), loadExercises(), proposalsOrEmpty(),
+    loadEntries({ exerciseId: id, limit: 20 }),
+  ]);
   if (!exercise) {
     container.innerHTML = `
       <p class="empty">Diese Übung gibt es nicht (mehr).</p>
@@ -110,10 +152,66 @@ async function renderDetail(container, id) {
     <p class="muted small">
       Angelegt ${creator ? `von ${escapeHtml(creator.display_name)} ` : ''}am ${created}
     </p>
-    <p class="muted small">
-      Ändern, Archivieren und Stufenaufstieg laufen später über eine Familienabstimmung.
-    </p>
+    <div id="proposal-area"></div>
   `;
+
+  const me = getMember().id;
+  const open = proposals.filter((p) => p.status === 'open' && p.exercise_id === id);
+  const openTypes = new Set(open.map((p) => p.type));
+  const isLast = exercise.current_stage >= exercise.stages.length;
+  const area = container.querySelector('#proposal-area');
+  const hint = stageUpReady(exercise, entries, proposals);
+
+  area.innerHTML = `
+    ${open.length ? `
+      <h3>Laufende Abstimmung${open.length > 1 ? 'en' : ''}</h3>
+      <div class="proposal-list">${open.map((p) => proposalCard(p, { members, exercises, me }, { showExercise: false })).join('')}</div>` : ''}
+
+    ${hint ? `
+      <div class="stage-hint">
+        <p><strong>⬆️ Bereit für Stufe ${exercise.current_stage + 1}?</strong><br>
+        Die letzten ${HINT_COUNT} Einträge auf dieser Stufe waren alle 4 oder 5 – an verschiedenen Tagen.</p>
+        <button type="button" class="btn btn-primary" data-propose="stage_up">🗳️ Stufe hoch vorschlagen</button>
+      </div>` : ''}
+
+    ${exercise.archived ? '' : `
+      <h3>Etwas ändern?</h3>
+      <p class="muted small">Das entscheidet die Familie gemeinsam per Abstimmung.</p>
+      <div class="stack">
+        ${!isLast && !openTypes.has('stage_up') && !hint ? `
+          <button type="button" class="btn btn-secondary" data-propose="stage_up">⬆️ Stufe ${exercise.current_stage + 1} vorschlagen</button>` : ''}
+        ${!openTypes.has('edit_exercise') ? `
+          <a href="#/uebungen/${id}/aendern" class="btn btn-secondary">✏️ Übung ändern vorschlagen</a>` : ''}
+        ${!openTypes.has('archive_exercise') ? `
+          <button type="button" class="btn btn-secondary" data-propose="archive_exercise">🗄️ Archivieren vorschlagen</button>` : ''}
+      </div>`}
+  `;
+
+  const refresh = async () => {
+    const fresh = document.createElement('div');
+    await renderDetail(fresh, id);
+    container.replaceChildren(...fresh.childNodes);
+  };
+  bindVoteButtons(area, refresh);
+
+  area.querySelectorAll('[data-propose]').forEach((button) => {
+    button.addEventListener('click', async () => {
+      const type = button.dataset.propose;
+      const question = type === 'stage_up'
+        ? `Abstimmung starten: „${exercise.name}“ auf Stufe ${exercise.current_stage + 1}?`
+        : `Abstimmung starten: „${exercise.name}“ ins Archiv? (Einträge bleiben erhalten)`;
+      if (!confirm(question)) return;
+      button.disabled = true;
+      try {
+        proposalToast(await createProposal(type, id));
+        await refresh();
+      } catch (err) {
+        showToast(err.message);
+        button.disabled = false;
+      }
+    });
+  });
+
   return exercise.name;
 }
 
@@ -122,8 +220,52 @@ async function renderDetail(container, id) {
 // ---------------------------------------------------------------------
 
 function renderNewForm(container) {
+  return renderExerciseForm(container, {
+    title: 'Neue Übung',
+    backHref: '#/uebungen',
+    submitLabel: 'Übung anlegen',
+    onSubmit: async (values) => {
+      const id = await createExercise(values);
+      location.hash = `#/uebungen/${id}`;
+    },
+  });
+}
+
+// ---------------------------------------------------------------------
+// Änderung vorschlagen (gleiches Formular, schon ausgefüllt)
+// ---------------------------------------------------------------------
+
+async function renderEditForm(container, id) {
+  const exercise = await loadExercise(id);
+  if (!exercise) {
+    container.innerHTML = '<p class="empty">Diese Übung gibt es nicht (mehr).</p>';
+    return 'Übung';
+  }
+  renderExerciseForm(container, {
+    exercise,
+    title: 'Änderung vorschlagen',
+    backHref: `#/uebungen/${id}`,
+    submitLabel: '🗳️ Abstimmung starten',
+    intro: 'Ändere, was anders sein soll. Die Familie stimmt dann darüber ab (3 Tage).',
+    onSubmit: async (values) => {
+      const same = values.name === exercise.name
+        && values.description === (exercise.description || '')
+        && JSON.stringify(values.stages) === JSON.stringify(
+          exercise.stages.map((s) => ({ title: s.title, description: s.description || '' })));
+      if (same) throw new Error('Du hast noch nichts geändert.');
+      proposalToast(await createProposal('edit_exercise', id, values));
+      location.hash = `#/uebungen/${id}`;
+    },
+  });
+  return 'Änderung vorschlagen';
+}
+
+// Formular für Name, Beschreibung und Stufen.
+// options: { exercise (zum Vorausfüllen), title, backHref, submitLabel, intro, onSubmit(values) }
+function renderExerciseForm(container, { exercise, title, backHref, submitLabel, intro, onSubmit }) {
   container.innerHTML = `
-    <a href="#/uebungen" class="back-link">‹ Abbrechen</a>
+    <a href="${backHref}" class="back-link">‹ Abbrechen</a>
+    ${intro ? `<p class="muted">${intro}</p>` : ''}
 
     <form id="exercise-form" class="stack" novalidate>
       <label for="ex-name">Name der Übung</label>
@@ -140,14 +282,23 @@ function renderNewForm(container) {
       <button type="button" id="add-stage" class="btn btn-secondary">＋ Stufe hinzufügen</button>
 
       <p class="error" role="alert" id="form-error"></p>
-      <button type="submit" class="btn btn-primary">Übung anlegen</button>
+      <button type="submit" class="btn btn-primary">${submitLabel}</button>
     </form>
   `;
 
   const form = container.querySelector('#exercise-form');
   const list = container.querySelector('#stage-list');
 
-  addStageRow(list);   // mit einer Stufe beginnen
+  if (exercise) {
+    form.name.value = exercise.name;
+    form.description.value = exercise.description || '';
+    exercise.stages.forEach((stage) => addStageRow(list, stage));
+    if (exercise.current_stage > 1) {
+      list.insertAdjacentHTML('beforebegin', `<p class="muted small">Ihr seid gerade auf Stufe ${exercise.current_stage}. Fallen Stufen weg, bleibt ihr höchstens auf der letzten.</p>`);
+    }
+  } else {
+    addStageRow(list);   // mit einer Stufe beginnen
+  }
   container.querySelector('#add-stage').addEventListener('click', () => {
     addStageRow(list).querySelector('input').focus();
   });
@@ -173,8 +324,7 @@ function renderNewForm(container) {
 
     setBusy(form, true);
     try {
-      const id = await createExercise({ name, description, stages });
-      location.hash = `#/uebungen/${id}`;
+      await onSubmit({ name, description, stages });
     } catch (err) {
       setBusy(form, false);
       showError(err.message);
@@ -186,11 +336,11 @@ function renderNewForm(container) {
     }
   });
 
-  return 'Neue Übung';
+  return title;
 }
 
 // Fügt ein Eingabefeld-Paar (Titel + Beschreibung) für eine Stufe hinzu
-function addStageRow(list) {
+function addStageRow(list, stage = null) {
   const li = document.createElement('li');
   li.className = 'stage-input';
   li.innerHTML = `
@@ -201,6 +351,10 @@ function addStageRow(list) {
     <input type="text" maxlength="80" placeholder="Titel, z. B. Ruhige Straße">
     <textarea rows="2" placeholder="Beschreibung (optional)"></textarea>
   `;
+  if (stage) {
+    li.querySelector('input').value = stage.title;
+    li.querySelector('textarea').value = stage.description || '';
+  }
   li.querySelector('.btn-icon').addEventListener('click', () => {
     li.remove();
     renumber(list);

@@ -68,7 +68,7 @@ Damit alle in der Familie gleich bewerten:
 - **Erholung:** wie viele Sekunden, bis sie wieder Futter nimmt oder schnüffelt
 - **Besonderes:** schlechte Nacht, Aufregung in den letzten 48 Stunden, Läufigkeit, wer geführt hat
 
-**Wann eine Stufe hochgeht:** Die App schlägt den Aufstieg vor, wenn die letzten 3 Einträge ≥ 4 sind. Empfehlung aus der Recherche: Diese 3 Einheiten sollten an **mindestens 2 verschiedenen Tagen** stattgefunden haben, und die letzte sollte mit der Ablenkung laufen, die zur Stufe passt. Bei **zwei Einträgen ≤ 2** oder **einer 1** geht ihr eine Stufe zurück und gönnt Kira einen Ruhetag.
+**Wann eine Stufe hochgeht:** Die App schlägt den Aufstieg vor, wenn die letzten 3 Einträge auf der aktuellen Stufe alle ≥ 4 sind **und an mindestens 2 verschiedenen Tagen** stattgefunden haben. Dann stimmt die Familie ab (Übungen → Abstimmungen). Tipp: Die letzte dieser Einheiten sollte mit der Ablenkung laufen, die zur Stufe passt. Bei **zwei Einträgen ≤ 2** oder **einer 1** übt ihr wieder die vorige Stufe (einfach als Eintrag-Notiz vermerken) und gönnt Kira einen Ruhetag.
 
 ---
 

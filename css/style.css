@@ -682,3 +682,46 @@ select {
 .stage-step.done { background: var(--accent); opacity: .55; }
 .stage-step.current { background: var(--accent); }
 .chart-box { position: relative; width: 100%; }
+
+/* ===== Abstimmungen (Schritt 8) ===== */
+:root { --yes: #1e7d34; --no: #b00020; }
+@media (prefers-color-scheme: dark) { :root { --yes: #5fd27a; --no: #ff6b7a; } }
+
+.vote-link { border-color: var(--border); }
+.vote-link.attention { border-color: var(--accent); background: var(--surface); }
+.vote-link.attention small strong { color: var(--accent); }
+
+.rules { margin: 4px 0 0; }
+.proposal-list { display: flex; flex-direction: column; gap: 12px; }
+.proposal { display: flex; flex-direction: column; gap: 8px; border: 2px solid transparent; }
+.proposal.open { border-color: var(--accent); }
+.proposal p { margin: 0; }
+.proposal-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; font-size: 17px; }
+.proposal-head a { color: inherit; }
+.proposal-head .pill { margin-left: 0; white-space: nowrap; }
+.pill-yes { background: var(--yes); color: #fff; }
+.pill-no  { background: var(--no);  color: #fff; }
+@media (prefers-color-scheme: dark) { .pill-yes, .pill-no { color: #111418; } }
+
+.vote-count { display: flex; flex-wrap: wrap; gap: 4px 14px; color: var(--text) !important; font-weight: 600; }
+.vote-buttons { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.btn-choice.selected { border-color: var(--accent); background: var(--accent); color: var(--accent-text); }
+
+.change-list { margin: 0; padding-left: 20px; color: var(--text); }
+.change-list li { margin: 2px 0; }
+.change-list del { color: var(--text-muted); }
+.change-list ins { text-decoration: none; font-weight: 600; }
+.stage-diff { margin: 4px 0; padding-left: 22px; }
+.stage-diff li.changed { font-weight: 600; }
+
+.stage-hint {
+  margin: 16px 0;
+  padding: 14px 16px;
+  border-radius: var(--radius);
+  border: 2px solid var(--accent);
+  background: var(--surface);
+}
+.stage-hint p { margin: 0 0 10px; }
+.stage-hint p:last-child { margin: 0; }
+.stage-hint .hint-actions { display: grid; grid-template-columns: 2fr 1fr; gap: 10px; }
+.hint-tag { display: block; margin-top: 4px; color: var(--accent); font-size: 14px; font-weight: 600; }

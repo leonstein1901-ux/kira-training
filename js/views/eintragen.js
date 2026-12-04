@@ -4,9 +4,10 @@
 // Notiz und Zeitpunkt sind eingeklappt (optional).
 
 import { getMember } from '../auth.js';
-import { loadExercises, loadEntries, createEntry } from '../data.js';
+import { loadExercises, loadEntries, createEntry, loadProposals, createProposal } from '../data.js';
 import { escapeHtml, showToast, toLocalInputValue } from '../utils.js';
 import { ratingField, distractionField, noteField, timeField } from './entry-fields.js';
+import { stageUpReady, HINT_COUNT } from '../stage-hint.js';
 
 export async function renderEintragen(container) {
   const member = getMember();
@@ -33,6 +34,7 @@ export async function renderEintragen(container) {
     </label>`).join('');
 
   container.innerHTML = `
+    <div id="stage-hint"></div>
     <form id="quick-form" class="quick-form">
       <fieldset class="field">
         <legend>Übung</legend>
@@ -88,6 +90,8 @@ export async function renderEintragen(container) {
       showToast(uploaded
         ? `✓ Gespeichert: ${exercise.name}`
         : `✓ Gespeichert – wird hochgeladen, sobald Internet da ist`);
+      recentEntries.unshift(entry);
+      showStageHint(container.querySelector('#stage-hint'), exercise, recentEntries);
       // Formular leeren für den nächsten Eintrag
       form.reset();
       timeChanged = false;
@@ -123,5 +127,43 @@ function sortByLastUsed(exercises, entries, memberId) {
     if (ownA !== ownB) return ownB.localeCompare(ownA);
     if (anyA !== anyB) return anyB.localeCompare(anyA);
     return a.name.localeCompare(b.name, 'de');
+  });
+}
+
+// Nach dem Speichern: Ist die Übung reif für die nächste Stufe?
+// (Regel siehe js/stage-hint.js) -> Hinweis mit Knopf für die Abstimmung.
+async function showStageHint(box, exercise, entries) {
+  let proposals;
+  try {
+    proposals = await loadProposals();
+  } catch {
+    return;   // offline und nichts gespeichert -> kein Hinweis
+  }
+  if (!stageUpReady(exercise, entries, proposals)) return;
+
+  box.innerHTML = `
+    <div class="stage-hint">
+      <p><strong>⬆️ ${escapeHtml(exercise.name)}: bereit für Stufe ${exercise.current_stage + 1}?</strong><br>
+      Die letzten ${HINT_COUNT} Einträge auf Stufe ${exercise.current_stage} waren alle 4 oder 5 – an verschiedenen Tagen.</p>
+      <div class="hint-actions">
+        <button type="button" class="btn btn-primary" id="hint-yes">🗳️ Abstimmung starten</button>
+        <button type="button" class="btn btn-secondary" id="hint-no">Später</button>
+      </div>
+    </div>`;
+  box.querySelector('#hint-no').addEventListener('click', () => { box.innerHTML = ''; });
+  box.querySelector('#hint-yes').addEventListener('click', async (event) => {
+    event.target.disabled = true;
+    try {
+      const status = await createProposal('stage_up', exercise.id);
+      showToast(status === 'accepted'
+        ? `✓ ${exercise.name} ist jetzt auf Stufe ${exercise.current_stage + 1}!`
+        : '🗳️ Abstimmung gestartet – die Familie hat 3 Tage Zeit.');
+      box.innerHTML = '';
+      // Stufe in den Übungsknöpfen aktualisieren: Seite neu zeichnen
+      if (status === 'accepted') window.dispatchEvent(new HashChangeEvent('hashchange'));
+    } catch (err) {
+      showToast(err.message);
+      event.target.disabled = false;
+    }
   });
 }

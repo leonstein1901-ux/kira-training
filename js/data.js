@@ -269,3 +269,58 @@ async function doSync() {
     }
   }
 }
+
+// ---------------------------------------------------------------------
+// Abstimmungen (brauchen Internet; Lesen geht offline aus dem Speicher)
+// ---------------------------------------------------------------------
+
+// Abgelaufene Vorschläge auswerten lassen (die Datenbank entscheidet).
+// Ohne Netz einfach nichts tun.
+export async function resolveProposals() {
+  try {
+    await supabase.rpc('resolve_proposals');
+  } catch { /* offline – beim nächsten Mal */ }
+}
+
+// Alle offenen und die in den letzten 14 Tagen entschiedenen Vorschläge,
+// jeweils mit Stimmen. Neueste zuerst.
+export function loadProposals() {
+  return withCache('proposals', async () => {
+    const since = new Date(Date.now() - 14 * 24 * 3600 * 1000).toISOString();
+    const { data, error } = await supabase
+      .from('proposals')
+      .select('id, type, exercise_id, payload, created_by, created_at, deadline, status, resolved_at, votes(member_id, vote)')
+      .or(`status.eq.open,resolved_at.gte.${since}`)
+      .order('created_at', { ascending: false });
+    if (error) throw error;
+    return data;
+  }).catch(rethrowFriendly);
+}
+
+// type: 'stage_up' | 'archive_exercise' | 'edit_exercise'
+// changes (nur bei edit_exercise): { name, description, stages: [{title, description}] }
+// Ergebnis: Status direkt danach ('open', oder 'accepted' wenn z. B. nur ein Mitglied)
+export async function createProposal(type, exerciseId, changes = {}) {
+  const { data: id, error } = await supabase.rpc('create_proposal', {
+    p_type: type,
+    p_exercise_id: exerciseId,
+    p_changes: changes,
+  });
+  if (error) throw new Error(friendlyError(error));
+  const { data } = await supabase.from('proposals').select('status').eq('id', id).single();
+  notifyProposalsChanged();
+  return data?.status || 'open';
+}
+
+// vote: 'yes' | 'no'. Ergebnis: Status des Vorschlags danach.
+export async function castVote(proposalId, vote) {
+  const { data, error } = await supabase.rpc('cast_vote', { p_proposal_id: proposalId, p_vote: vote });
+  if (error) throw new Error(friendlyError(error));
+  notifyProposalsChanged();
+  return data;
+}
+
+// z. B. für das Badge unten in der Navigation
+function notifyProposalsChanged() {
+  window.dispatchEvent(new CustomEvent('kira:proposals'));
+}

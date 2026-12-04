@@ -14,7 +14,8 @@ import { renderEintragen } from './views/eintragen.js';
 import { renderTagebuch } from './views/tagebuch.js';
 import { renderFortschritt } from './views/fortschritt.js';
 import { escapeHtml } from './utils.js';
-import { syncNow, pendingCount } from './data.js';
+import { syncNow, pendingCount, loadProposals, resolveProposals } from './data.js';
+import { waitingForMe } from './views/abstimmungen.js';
 import { queueAll } from './store.js';
 
 // Jede Seite: Titel (für Tab und Kopfzeile) + Funktion, die sie zeichnet.
@@ -104,6 +105,7 @@ function showApp() {
   updateUserButton();
   render();
   syncAndRefresh();
+  updateVoteBadge();
 }
 
 function updateUserButton() {
@@ -153,12 +155,44 @@ async function syncAndRefresh() {
   if (after < before && !location.hash.match(/^#\/(tagebuch|uebungen)\/./)) render();
 }
 
+// ---------------------------------------------------------------------
+// Badge "Abstimmungen, die auf meine Stimme warten" am Tab Übungen
+// ---------------------------------------------------------------------
+
+let badgeCounter = 0;   // nur die neueste Abfrage darf das Badge setzen
+
+async function updateVoteBadge() {
+  const myCall = ++badgeCounter;
+  const member = getMember();
+  const badge = document.getElementById('vote-badge');
+  if (!member) { badge.hidden = true; return; }
+  try {
+    await resolveProposals();   // abgelaufene Fristen auswerten
+    const count = waitingForMe(await loadProposals(), member.id);
+    if (myCall !== badgeCounter) return;
+    badge.textContent = count;
+    badge.hidden = count === 0;
+    badge.setAttribute('aria-label', `${count} Abstimmung${count === 1 ? '' : 'en'} warten auf dich`);
+  } catch {
+    // offline ohne gespeicherte Daten – Badge so lassen
+  }
+}
+
+window.addEventListener('kira:proposals', updateVoteBadge);
+window.addEventListener('hashchange', () => {
+  if (location.hash.startsWith('#/uebungen')) updateVoteBadge();
+});
 window.addEventListener('kira:queue', updateSyncBanner);
 window.addEventListener('offline', updateSyncBanner);
 window.addEventListener('online', syncAndRefresh);
 document.addEventListener('visibilitychange', () => {
-  if (document.visibilityState === 'visible') syncAndRefresh();
+  if (document.visibilityState === 'visible') {
+    syncAndRefresh();
+    updateVoteBadge();
+  }
 });
+// Neue Abstimmungen der anderen alle 5 Minuten nachsehen (solange die App offen ist)
+setInterval(updateVoteBadge, 5 * 60000);
 // Sicherheitsnetz: jede Minute nachsehen, falls noch etwas wartet
 setInterval(async () => { if (await pendingCount()) syncAndRefresh(); }, 60000);
 
