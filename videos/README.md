@@ -10,15 +10,20 @@ src/tts.py       Sprache von ElevenLabs (Stimme "Matilda", Modell multilingual v
 src/stage.html   Motion-Graphics-Bühne: zeichnet jedes Bild exakt für Zeitpunkt t
 src/render.js    nimmt die Bilder mit Playwright auf und setzt Bild + Ton mit ffmpeg zusammen
 src/build.py     holt die Stufen aus der Datenbank und steuert alles
+src/check.py     welche Übungen brauchen ein (neues) Video?
+src/db.py        Datenbankzugriff
 ```
 
 Fertige Videos liegen als `videos/<slug>.mp4` im Repo und werden von Vercel ausgeliefert.
 
-## Neues Video für eine neue Übung
+## Neue Übungen bekommen ihr Video automatisch
 
-1. In `src/scripts.py` einen Eintrag in `VIDEOS` hinzufügen. `exercise` muss genau dem Übungsnamen in der App entsprechen.
-2. `python3 videos/src/build.py <slug>` ausführen.
-3. In der Datenbank `video_url` setzen: `update exercises set video_url = 'videos/<slug>.mp4' where name = '…';`
+Jeden Abend um ca. 22 Uhr schaut eine geplante Claude-Sitzung nach neuen oder
+geänderten Übungen und macht die Videos – Ablauf siehe [AUTOMATIK.md](AUTOMATIK.md).
+`src/check.py` zeigt, welche Übungen gerade ein (neues) Video brauchen.
+
+Von Hand geht es genauso: Eintrag in `src/scripts.py`, dann
+`python3 videos/src/build.py <slug>`, pushen, `python3 videos/src/build.py --publish <slug>`.
 
 ## Kontingent
 

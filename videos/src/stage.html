@@ -62,6 +62,10 @@
 
   /* Stufen-Treppe */
   .stairs { display: flex; flex-direction: column-reverse; gap: 14px; }
+  .stairs.compact { gap: 8px; }
+  .stairs.compact .step { padding-top: 8px; padding-bottom: 8px; }
+  .stairs.compact .step .num { width: 48px; height: 48px; font-size: 24px; }
+  .stairs.compact .step .t { font-size: 25px; }
   .step { display: flex; align-items: center; gap: 18px; background: var(--surface); border-radius: 22px;
           padding: 18px 22px; border: 2px solid rgba(255,255,255,.06); transform-origin: left center; }
   .step .num { flex: none; width: 62px; height: 62px; border-radius: 50%; display: flex; align-items: center;
@@ -185,13 +189,14 @@ window.setup = function (data) {
     }
 
     if (sc.type === 'stages') {
-      track(box.appendChild(h('div', 'label el', `${sc.stages.length} Stufen`)), a + 0.1, out, 'up');
-      const stairs = box.appendChild(h('div', 'stairs'));
+      track(box.appendChild(h('div', 'label el', sc.stages.length === 1 ? '1 Stufe' : `${sc.stages.length} Stufen`)), a + 0.1, out, 'up');
+      // ab 6 Stufen etwas kompakter, damit alles ins Bild passt
+      const stairs = box.appendChild(h('div', 'stairs' + (sc.stages.length > 5 ? ' compact' : '')));
       const step = Math.min(1.1, (sc.duration - 1.2) / sc.stages.length);
       sc.stages.forEach((t, i) => {
         const s = h('div', 'step el' + (i === 0 ? ' first' : ''),
           `<span class="num">${i + 1}</span><span class="t">${esc(t)}</span>${i === 0 ? '<span class="chip start">Start</span>' : ''}`);
-        s.style.marginLeft = `${i * 22}px`;
+        s.style.marginLeft = `${i * (sc.stages.length > 5 ? 14 : 22)}px`;
         track(stairs.appendChild(s), a + 0.4 + i * step, out, 'stair', 0.55);
       });
     }

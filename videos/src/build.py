@@ -3,8 +3,12 @@
 #   2. Sprachaufnahmen erzeugen (ElevenLabs, mit Cache)
 #   3. Zeitplan berechnen und jedes Video rendern (render.js)
 #
-# Aufruf:  python3 videos/src/build.py            -> alle Videos
-#          python3 videos/src/build.py decke      -> nur eines (slug)
+#   4. video_url der Übung in der Datenbank setzen (mit Fingerabdruck, siehe check.py)
+#      -> erst NACH dem Push, damit die Adresse nie auf eine fehlende Datei zeigt
+#
+# Aufruf:  python3 videos/src/build.py            -> alle Videos rendern
+#          python3 videos/src/build.py decke      -> nur eines (slug) rendern
+#          python3 videos/src/build.py --publish decke  -> nur video_url setzen
 #
 # Für die Datenbank wird die Supabase-Verwaltungs-API benutzt
 # (Token setzt in der Cloud-Umgebung der Proxy ein).
@@ -12,28 +16,19 @@
 import json, subprocess, sys
 from pathlib import Path
 
-from scripts import VIDEOS, STAGES_SAY, OUTRO_SAY
+from scripts import VIDEOS, stages_say, OUTRO_SAY
 from tts import synthesize, duration
+from db import db_query, sql_text
+from check import fingerprint
 
 ROOT = Path(__file__).resolve().parent.parent          # videos/
 OUT_DIR = ROOT                                          # videos/<slug>.mp4
 BUILD = ROOT / "build"
-PROJECT = "byvcvkmqszmsgfbetwno"
 
 VOICE_OFFSET = 0.35     # Sprache beginnt kurz nach dem Szenenwechsel
 TAIL = 0.6              # Pause nach dem Satz
 MIN_DURATION = {"title": 3.6, "stages": 6.0, "outro": 4.5}
 
-
-def db_query(sql):
-    r = subprocess.run([
-        "curl", "-sS", "-X", "POST",
-        f"https://api.supabase.com/v1/projects/{PROJECT}/database/query",
-        "-H", "Authorization: Bearer proxy-injected",
-        "-H", "Content-Type: application/json",
-        "--data-binary", json.dumps({"query": sql}),
-    ], capture_output=True, text=True, check=True)
-    return json.loads(r.stdout)
 
 
 def load_stages():
@@ -53,7 +48,7 @@ def build_video(v, stages):
         sc = dict(sc)
         if sc["type"] == "stages":
             sc["stages"] = titles
-            sc["say"] = STAGES_SAY[len(titles)]
+            sc["say"] = stages_say(len(titles))
         if sc["type"] == "outro":
             sc["say"] = OUTRO_SAY
         if sc["type"] == "title":
@@ -85,15 +80,27 @@ def build_video(v, stages):
 
 
 def main():
-    only = sys.argv[1:]
+    args = sys.argv[1:]
+    publish_only = "--publish" in args
+    only = [a for a in args if a != "--publish"]
     stages, ids = load_stages()
+    unknown = [v["exercise"] for v in VIDEOS if (not only or v["slug"] in only) and v["exercise"] not in stages]
+    if unknown:
+        sys.exit(f"Diese Übungen gibt es nicht in der Datenbank: {unknown}")
     for v in VIDEOS:
         if only and v["slug"] not in only:
             continue
-        build_video(v, stages)
-    # Zuordnung Übung -> Video (für die Datenbank)
-    mapping = {ids[v["exercise"]]: f"videos/{v['slug']}.mp4" for v in VIDEOS}
-    (BUILD / "mapping.json").write_text(json.dumps(mapping, indent=1))
+        if publish_only:
+            publish(v, stages, ids)
+        else:
+            build_video(v, stages)
+
+
+# video_url setzen – mit Fingerabdruck, damit check.py Änderungen erkennt
+def publish(v, stages, ids):
+    url = f"videos/{v['slug']}.mp4?v={fingerprint(v['exercise'], stages[v['exercise']])}"
+    db_query(f"update exercises set video_url = {sql_text(url)} where id = {sql_text(ids[v['exercise']])}")
+    print(f"   -> {v['exercise']}: {url}")
 
 
 if __name__ == "__main__":

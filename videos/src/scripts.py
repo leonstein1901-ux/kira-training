@@ -10,10 +10,15 @@
 #   stages    – Treppe mit allen Stufen (Text aus DB)
 #   outro     – Abschluss (wird für alle Videos gleich gesprochen)
 
-STAGES_SAY = {
-    4: "Ihr steigert euch in vier Stufen – Schritt für Schritt, von leicht nach schwer.",
-    5: "Ihr steigert euch in fünf Stufen – Schritt für Schritt, von leicht nach schwer.",
-}
+NUMBER_WORDS = {2: "zwei", 3: "drei", 4: "vier", 5: "fünf", 6: "sechs", 7: "sieben", 8: "acht", 9: "neun", 10: "zehn"}
+
+
+def stages_say(count):
+    """Gesprochener Satz zur Stufen-Treppe (passt sich der Anzahl an)."""
+    if count == 1:
+        return "Diese Übung hat eine Stufe – übt sie, bis sie überall sicher klappt."
+    word = NUMBER_WORDS.get(count, str(count))
+    return f"Ihr steigert euch in {word} Stufen – Schritt für Schritt, von leicht nach schwer."
 OUTRO_SAY = "Kurz üben, aufhören, wenn's gut läuft – und danach in Kira Training eintragen."
 
 VIDEOS = [
