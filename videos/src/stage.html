@@ -1,0 +1,262 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<!--
+  Motion-Graphics-Bühne für die Übungsvideos (720×1280, Hochformat).
+  Wird vom Renderer (render.js) Bild für Bild gezeichnet:
+    window.setup(video)  – Szenen aufbauen
+    window.renderAt(t)   – Zustand zum Zeitpunkt t (Sekunden) zeichnen
+  Alle Bewegungen werden aus t berechnet (keine CSS-Animationen),
+  dadurch ist jedes Bild exakt reproduzierbar.
+-->
+<style>
+  :root {
+    --bg: #111418; --surface: #1d2228; --text: #f5f6f7; --muted: #b4bac2;
+    --accent: #ff9a3c; --accent-deep: #b35400; --danger: #ff6b7a;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { width: 720px; height: 1280px; overflow: hidden; background: var(--bg); }
+  body { font-family: "Inter", "Noto Color Emoji", sans-serif; color: var(--text); position: relative; }
+
+  .layer { position: absolute; inset: 0; }
+  .blob { position: absolute; border-radius: 50%; filter: blur(80px); opacity: .55; }
+  #paws svg { position: absolute; opacity: .06; }
+
+  #topbar { position: absolute; top: 56px; left: 48px; right: 48px; display: flex; align-items: center; gap: 14px; }
+  #topbar .brand { font-weight: 800; letter-spacing: .14em; font-size: 20px; color: var(--muted); }
+  .chip { padding: 6px 16px; border-radius: 999px; background: rgba(255,154,60,.15); color: var(--accent);
+          font-weight: 700; font-size: 20px; border: 2px solid rgba(255,154,60,.4); }
+  #topbar .chip { margin-left: auto; }
+
+  .scene { position: absolute; left: 48px; right: 48px; top: 170px; bottom: 300px;
+           display: flex; flex-direction: column; justify-content: center; gap: 28px; }
+  .el { will-change: transform, opacity; }
+
+  /* Titel */
+  .title-paw { width: 150px; height: 150px; margin-bottom: 12px; }
+  .title-text { font-size: 76px; font-weight: 900; line-height: 1.05; letter-spacing: -.02em; }
+  .title-text span { display: inline-block; margin-right: .22em; }
+  .underline { height: 10px; width: 220px; border-radius: 5px; background: var(--accent); transform-origin: left; }
+
+  /* Kernaussage */
+  .label { font-size: 26px; font-weight: 800; letter-spacing: .12em; color: var(--accent); text-transform: uppercase; }
+  .big { font-size: 92px; font-weight: 900; line-height: 1.02; letter-spacing: -.02em; color: var(--text); }
+  .big.long { font-size: 72px; }
+  .small { font-size: 36px; font-weight: 600; color: var(--muted); line-height: 1.3; }
+  .ring { position: absolute; right: -40px; top: 10%; width: 360px; height: 360px; border-radius: 50%;
+          border: 18px solid rgba(255,154,60,.18); }
+
+  /* Punkte */
+  .bullet { display: flex; align-items: center; gap: 26px; background: var(--surface); border-radius: 28px;
+            padding: 26px 30px; border: 2px solid rgba(255,255,255,.06); }
+  .bullet .ico { flex: none; width: 92px; height: 92px; border-radius: 50%; background: rgba(255,154,60,.16);
+                 display: flex; align-items: center; justify-content: center; font-size: 48px; }
+  .bullet .txt { font-size: 40px; font-weight: 800; line-height: 1.15; }
+
+  /* Merkkarte */
+  .rule { background: var(--surface); border: 5px solid var(--accent); border-radius: 36px; padding: 44px 40px; }
+  .rule .head { display: flex; align-items: center; gap: 16px; font-size: 32px; font-weight: 900;
+                color: var(--accent); letter-spacing: .08em; text-transform: uppercase; margin-bottom: 20px; }
+  .rule .txt { font-size: 54px; font-weight: 900; line-height: 1.12; }
+
+  /* Stufen-Treppe */
+  .stairs { display: flex; flex-direction: column-reverse; gap: 14px; }
+  .step { display: flex; align-items: center; gap: 18px; background: var(--surface); border-radius: 22px;
+          padding: 18px 22px; border: 2px solid rgba(255,255,255,.06); transform-origin: left center; }
+  .step .num { flex: none; width: 62px; height: 62px; border-radius: 50%; display: flex; align-items: center;
+               justify-content: center; font-weight: 900; font-size: 30px; border: 4px solid var(--accent); color: var(--accent); }
+  .step.first .num { background: var(--accent); color: #111418; }
+  .step .t { font-size: 30px; font-weight: 800; line-height: 1.15; }
+  .step .start { margin-left: auto; font-size: 20px; }
+
+  /* Abschluss */
+  .outro { align-items: center; text-align: center; }
+  .outro .logo { width: 210px; height: 210px; border-radius: 48px; background: var(--accent-deep);
+                 display: flex; align-items: center; justify-content: center; }
+  .outro .name { font-size: 68px; font-weight: 900; }
+  .outro .flow { display: flex; gap: 14px; align-items: center; font-size: 30px; font-weight: 800; color: var(--muted); }
+  .outro .flow b { color: var(--accent); }
+
+  /* Untertitel + Fortschritt */
+  #captions { position: absolute; left: 40px; right: 40px; bottom: 90px; min-height: 160px;
+              display: flex; align-items: flex-end; justify-content: center; text-align: center; }
+  #captions div { font-size: 30px; font-weight: 600; line-height: 1.35; color: #fff;
+                  background: rgba(0,0,0,.55); padding: 14px 22px; border-radius: 18px; }
+  #progress { position: absolute; left: 48px; right: 48px; bottom: 48px; height: 6px; border-radius: 3px; background: rgba(255,255,255,.12); }
+  #progress div { height: 100%; border-radius: 3px; background: var(--accent); transform-origin: left; }
+</style>
+</head>
+<body>
+  <div class="layer" id="bg">
+    <div class="blob" id="blob1" style="width:620px;height:620px;background:#b35400"></div>
+    <div class="blob" id="blob2" style="width:520px;height:520px;background:#5a2a00"></div>
+  </div>
+  <div class="layer" id="paws"></div>
+  <div id="topbar" class="el">
+    <span class="brand">KIRA TRAINING</span>
+    <span class="chip" id="kicker"></span>
+  </div>
+  <div class="layer" id="scenes"></div>
+  <div id="captions"><div id="caption-text"></div></div>
+  <div id="progress"><div id="progress-bar"></div></div>
+
+<script>
+const PAW = (fill) => `<svg viewBox="0 0 512 512" xmlns="http://www.w3.org/2000/svg"><g fill="${fill}">
+  <ellipse cx="256" cy="330" rx="100" ry="85"/>
+  <ellipse cx="150" cy="220" rx="40" ry="52" transform="rotate(-20 150 220)"/>
+  <ellipse cx="215" cy="150" rx="40" ry="55" transform="rotate(-8 215 150)"/>
+  <ellipse cx="297" cy="150" rx="40" ry="55" transform="rotate(8 297 150)"/>
+  <ellipse cx="362" cy="220" rx="40" ry="52" transform="rotate(20 362 220)"/></g></svg>`;
+
+// ---------- Easing ----------
+const clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x));
+const easeOut = (x) => 1 - Math.pow(1 - x, 3);
+const easeIn = (x) => x * x * x;
+const easeOutBack = (x) => { const c = 1.7; return 1 + (c + 1) * Math.pow(x - 1, 3) + c * Math.pow(x - 1, 2); };
+
+// Jedes animierte Element: { el, at (Einblendung, s), until (Ausblendung, s), fx }
+let tracks = [];
+let video = null;
+
+function track(el, at, until, fx = 'up', dur = 0.6) { tracks.push({ el, at, until, fx, dur }); return el; }
+
+function h(tag, cls, html) {
+  const el = document.createElement(tag);
+  if (cls) el.className = cls;
+  if (html !== undefined) el.innerHTML = html;
+  return el;
+}
+const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+
+// ---------- Szenen bauen ----------
+window.setup = function (data) {
+  video = data;
+  tracks = [];
+  document.getElementById('kicker').textContent = data.kicker;
+  const root = document.getElementById('scenes');
+  root.innerHTML = '';
+
+  // Pfoten-Muster im Hintergrund
+  const paws = document.getElementById('paws');
+  paws.innerHTML = '';
+  for (let i = 0; i < 9; i++) {
+    const p = h('div', '', PAW('#ffffff'));
+    p.style.position = 'absolute';
+    p.dataset.i = i;
+    paws.appendChild(p);
+  }
+
+  for (const sc of data.scenes) {
+    const box = h('div', 'scene' + (sc.type === 'outro' ? ' outro' : ''));
+    root.appendChild(box);
+    const a = sc.start, b = sc.start + sc.duration;
+    const out = sc.type === 'outro' ? 1e9 : b;   // Outro bleibt stehen
+
+    if (sc.type === 'title') {
+      track(box.appendChild(h('div', 'title-paw el', PAW('#ff9a3c'))), a + 0.1, out, 'pop', 0.7);
+      const title = box.appendChild(h('div', 'title-text'));
+      sc.title.split(' ').forEach((w, i) => {
+        track(title.appendChild(h('span', 'el', esc(w))), a + 0.45 + i * 0.12, out, 'up', 0.5);
+      });
+      track(box.appendChild(h('div', 'underline el')), a + 0.9, out, 'grow', 0.6);
+    }
+
+    if (sc.type === 'statement') {
+      track(box.appendChild(h('div', 'ring el')), a, out, 'ring', 1.2);
+      track(box.appendChild(h('div', 'label el', 'Merke')), a + 0.1, out, 'up');
+      track(box.appendChild(h('div', 'big el' + (sc.big.length > 14 ? ' long' : ''), esc(sc.big))), a + 0.3, out, 'pop', 0.7);
+      track(box.appendChild(h('div', 'small el', esc(sc.small))), a + 0.9, out, 'up');
+    }
+
+    if (sc.type === 'bullets') {
+      track(box.appendChild(h('div', 'label el', 'So geht\'s')), a + 0.1, out, 'up');
+      const step = Math.min(0.9, (sc.duration - 1) / sc.items.length);
+      sc.items.forEach(([ico, txt], i) => {
+        const row = h('div', 'bullet el', `<span class="ico">${ico}</span><span class="txt">${esc(txt)}</span>`);
+        track(box.appendChild(row), a + 0.35 + i * step, out, 'left', 0.55);
+      });
+    }
+
+    if (sc.type === 'rule') {
+      const card = h('div', 'rule el', `<div class="head"><span>⚠️</span><span>Wichtig</span></div><div class="txt">${esc(sc.text)}</div>`);
+      track(box.appendChild(card), a + 0.15, out, 'pop', 0.7);
+      card.dataset.pulse = a;
+    }
+
+    if (sc.type === 'stages') {
+      track(box.appendChild(h('div', 'label el', `${sc.stages.length} Stufen`)), a + 0.1, out, 'up');
+      const stairs = box.appendChild(h('div', 'stairs'));
+      const step = Math.min(1.1, (sc.duration - 1.2) / sc.stages.length);
+      sc.stages.forEach((t, i) => {
+        const s = h('div', 'step el' + (i === 0 ? ' first' : ''),
+          `<span class="num">${i + 1}</span><span class="t">${esc(t)}</span>${i === 0 ? '<span class="chip start">Start</span>' : ''}`);
+        s.style.marginLeft = `${i * 22}px`;
+        track(stairs.appendChild(s), a + 0.4 + i * step, out, 'stair', 0.55);
+      });
+    }
+
+    if (sc.type === 'outro') {
+      track(box.appendChild(h('div', 'logo el', `<div style="width:150px;height:150px">${PAW('#ffffff')}</div>`)), a + 0.1, out, 'pop', 0.8);
+      track(box.appendChild(h('div', 'name el', 'Kira Training')), a + 0.5, out, 'up');
+      track(box.appendChild(h('div', 'flow el', '<span>Üben</span><b>→</b><span>Eintragen</span><b>→</b><span>Fortschritt</span>')), a + 0.9, out, 'up');
+    }
+  }
+  // Kopfzeile erst nach dem Titel
+  track(document.getElementById('topbar'), 0.2, 1e9, 'down', 0.6);
+};
+
+// ---------- Ein Bild zum Zeitpunkt t zeichnen ----------
+window.renderAt = function (t) {
+  // Hintergrund: langsam wandernde Farbflecken + Pfoten
+  const b1 = document.getElementById('blob1'), b2 = document.getElementById('blob2');
+  b1.style.transform = `translate(${-140 + Math.sin(t * 0.25) * 90}px, ${-120 + Math.cos(t * 0.2) * 70}px)`;
+  b2.style.transform = `translate(${330 + Math.cos(t * 0.22) * 80}px, ${820 + Math.sin(t * 0.3) * 90}px)`;
+  document.querySelectorAll('#paws > div').forEach((p) => {
+    const i = +p.dataset.i;
+    const size = 70 + (i % 3) * 26;
+    const x = (i * 173) % 680;
+    const y = ((i * 311 + 1400 - t * (18 + (i % 4) * 6)) % 1500) - 120;
+    p.style.width = p.style.height = size + 'px';
+    p.style.transform = `translate(${x}px, ${y}px) rotate(${(i * 37 + t * 6) % 360}deg)`;
+  });
+
+  for (const tr of tracks) {
+    const pIn = clamp((t - tr.at) / tr.dur);
+    const pOut = clamp((t - tr.until) / 0.35);
+    let opacity = Math.min(easeOut(pIn), 1 - easeIn(pOut));
+    let tf = '';
+    const e = easeOut(pIn);
+    switch (tr.fx) {
+      case 'up':    tf = `translateY(${(1 - e) * 40}px)`; break;
+      case 'down':  tf = `translateY(${(e - 1) * 30}px)`; break;
+      case 'left':  tf = `translateX(${(1 - e) * -90}px)`; break;
+      case 'pop':   tf = `scale(${0.6 + 0.4 * easeOutBack(pIn)})`; break;
+      case 'grow':  tf = `scaleX(${e})`; break;
+      case 'stair': tf = `translateX(${(1 - e) * 60}px) scale(${0.9 + 0.1 * easeOutBack(pIn)})`; break;
+      case 'ring':  tf = `scale(${0.4 + 0.6 * e}) rotate(${t * 10}deg)`; opacity *= 1; break;
+    }
+    if (pOut > 0) tf += ` translateY(${-easeIn(pOut) * 30}px)`;
+    tr.el.style.opacity = opacity;
+    tr.el.style.transform = tf;
+  }
+
+  // Merkkarte pulsiert leicht
+  document.querySelectorAll('.rule').forEach((c) => {
+    const s = 1 + 0.015 * Math.sin((t - +c.dataset.pulse) * 4);
+    c.style.boxShadow = `0 0 ${30 + 20 * Math.sin(t * 4)}px rgba(255,154,60,.25)`;
+    if (+c.style.opacity === 1) c.style.transform = `scale(${s})`;
+  });
+
+  // Untertitel der aktuellen Szene
+  const sc = video.scenes.find((s) => t >= s.start && t < s.start + s.duration) || video.scenes[video.scenes.length - 1];
+  const cap = document.getElementById('caption-text');
+  if (cap.dataset.id !== String(sc.start)) { cap.textContent = sc.say; cap.dataset.id = String(sc.start); }
+  const cIn = clamp((t - sc.start - 0.15) / 0.3), cOut = clamp((t - (sc.start + sc.duration - 0.25)) / 0.25);
+  cap.style.opacity = sc.type === 'outro' ? cIn : Math.min(cIn, 1 - cOut);
+
+  document.getElementById('progress-bar').style.transform = `scaleX(${clamp(t / video.total)})`;
+};
+</script>
+</body>
+</html>

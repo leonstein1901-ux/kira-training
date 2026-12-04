@@ -9,7 +9,7 @@ import { friendlyError } from './utils.js';
 export async function loadExercises() {
   const { data, error } = await supabase
     .from('exercises')
-    .select('id, name, description, current_stage, archived, created_at, created_by, stages(number, title, description)')
+    .select('id, name, description, current_stage, archived, video_url, created_at, created_by, stages(number, title, description)')
     .order('name');
   if (error) throw new Error(friendlyError(error));
 

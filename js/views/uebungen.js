@@ -28,6 +28,11 @@ async function renderList(container) {
   const archived = exercises.filter((e) => e.archived);
 
   container.innerHTML = `
+    <a href="https://github.com/leonstein1901-ux/kira-training/blob/main/docs/trainingsplan.md"
+       class="plan-link" target="_blank" rel="noopener">
+      📖 <span><strong>Trainingsplan lesen</strong><br>
+      <small>Grundregeln · Signalwörter · was 1–5 bedeutet</small></span>
+    </a>
     <a href="#/uebungen/neu" class="btn btn-primary">＋ Neue Übung</a>
 
     ${active.length === 0
@@ -47,7 +52,7 @@ function exerciseItem(exercise) {
   return `
     <li>
       <a class="list-item" href="#/uebungen/${exercise.id}">
-        <span class="list-title">${escapeHtml(exercise.name)}</span>
+        <span class="list-title">${escapeHtml(exercise.name)}${exercise.video_url ? ' <span class="video-badge" aria-label="mit Video">▶</span>' : ''}</span>
         <span class="list-sub">${stageLabel(exercise)}${stage ? ` · ${escapeHtml(stage.title)}` : ''}</span>
       </a>
     </li>
@@ -92,6 +97,9 @@ async function renderDetail(container, id) {
     <a href="#/uebungen" class="back-link">‹ Alle Übungen</a>
 
     ${exercise.archived ? '<p class="notice">Diese Übung ist archiviert.</p>' : ''}
+
+    ${exercise.video_url ? `
+      <video class="exercise-video" src="${escapeHtml(exercise.video_url)}" controls playsinline preload="metadata"></video>` : ''}
 
     <p class="big-stage">${stageLabel(exercise)}</p>
     ${exercise.description ? `<p class="prewrap">${escapeHtml(exercise.description)}</p>` : ''}

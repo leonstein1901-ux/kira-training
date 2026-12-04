@@ -56,6 +56,7 @@ create table exercises (
   description    text not null default '',
   current_stage  int  not null default 1 check (current_stage >= 1),
   archived       boolean not null default false,
+  video_url      text,                          -- Erklärvideo, z. B. "videos/decke.mp4"
   created_by     uuid references members(id) on delete set null,
   created_at     timestamptz not null default now()
 );
