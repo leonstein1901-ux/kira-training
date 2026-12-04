@@ -1,6 +1,10 @@
 // Einstiegspunkt der App.
-// Aufgabe in Schritt 1: Navigation unten + Platzhalter-Seiten anzeigen
-// und den Service Worker registrieren.
+// - Ist das Gerät noch nicht angemeldet, kommt zuerst der Anmeldebildschirm.
+// - Sonst: Navigation unten + die jeweilige Seite.
+
+import { getMember, verifyMember, forgetMember } from './auth.js';
+import { renderLogin } from './views/login.js';
+import { escapeHtml } from './utils.js';
 
 // Jede Seite hat einen Titel und eine Funktion, die ihren Inhalt (HTML) liefert.
 // In den späteren Schritten ersetzen wir die Platzhalter durch echte Seiten,
@@ -42,6 +46,8 @@ function currentRoute() {
 
 // Zeigt die aktuelle Seite an und markiert den passenden Tab
 function render() {
+  if (!getMember()) return;   // nicht angemeldet -> Anmeldebildschirm bleibt
+
   const name = currentRoute();
   const route = routes[name];
 
@@ -60,8 +66,49 @@ function render() {
   });
 }
 
+// Anmeldebildschirm zeigen (ohne Navigation unten)
+function showLogin() {
+  document.body.classList.add('logged-out');
+  document.getElementById('page-title').textContent = 'Kira Training';
+  document.title = 'Kira Training';
+  renderLogin(document.getElementById('view'), showApp);
+}
+
+// Die eigentliche App zeigen
+function showApp() {
+  document.body.classList.remove('logged-out');
+  const member = getMember();
+  document.getElementById('user-button').innerHTML =
+    `<span aria-hidden="true">👤</span> ${escapeHtml(member.display_name)}`;
+  render();
+}
+
+// Tipp auf den eigenen Namen oben rechts: Person wechseln
+document.getElementById('user-button').addEventListener('click', () => {
+  const member = getMember();
+  if (confirm(`Angemeldet als ${member.display_name}.\n\nAuf diesem Gerät eine andere Person auswählen?`)) {
+    forgetMember();
+    showLogin();
+  }
+});
+
 window.addEventListener('hashchange', render);
-render();
+
+// Start
+if (getMember()) {
+  showApp();
+  // Im Hintergrund prüfen, ob das Gerät noch verknüpft ist (nur online möglich)
+  verifyMember().then((status) => {
+    if (status === 'unlinked') {
+      forgetMember();
+      showLogin();
+    } else if (status === 'ok') {
+      showApp();   // falls sich z. B. der Name geändert hat
+    }
+  });
+} else {
+  showLogin();
+}
 
 // Service Worker anmelden (nötig, damit die App installierbar / offline-fähig wird)
 if ('serviceWorker' in navigator) {
