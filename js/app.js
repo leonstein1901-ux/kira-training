@@ -10,6 +10,8 @@
 import { getMember, verifyMember, forgetMember } from './auth.js';
 import { renderLogin } from './views/login.js';
 import { renderUebungen } from './views/uebungen.js';
+import { renderEintragen } from './views/eintragen.js';
+import { renderTagebuch } from './views/tagebuch.js';
 import { escapeHtml } from './utils.js';
 
 // Jede Seite: Titel (für Tab und Kopfzeile) + Funktion, die sie zeichnet.
@@ -18,11 +20,11 @@ import { escapeHtml } from './utils.js';
 const routes = {
   eintragen: {
     title: 'Eintragen',
-    render: placeholder('Hier kommt der Schnell-Eintrag hin (Schritt 5).'),
+    render: renderEintragen,
   },
   tagebuch: {
     title: 'Tagebuch',
-    render: placeholder('Hier erscheinen alle Trainingseinträge (Schritt 5).'),
+    render: renderTagebuch,
   },
   uebungen: {
     title: 'Übungen',

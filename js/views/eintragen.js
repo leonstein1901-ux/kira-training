@@ -1,0 +1,125 @@
+// Seite "Eintragen": der Schnell-Eintrag.
+// Ziel: einhändig in unter 10 Sekunden.
+//   Übung antippen -> Bewertung antippen -> Ablenkung antippen -> Speichern
+// Notiz und Zeitpunkt sind eingeklappt (optional).
+
+import { getMember } from '../auth.js';
+import { loadExercises, loadEntries, createEntry } from '../data.js';
+import { escapeHtml, showToast, toLocalInputValue } from '../utils.js';
+import { ratingField, distractionField, noteField, timeField } from './entry-fields.js';
+
+export async function renderEintragen(container) {
+  const member = getMember();
+  const [exercises, recentEntries] = await Promise.all([
+    loadExercises(),
+    loadEntries({ limit: 200 }),
+  ]);
+  const active = sortByLastUsed(exercises.filter((e) => !e.archived), recentEntries, member.id);
+
+  if (active.length === 0) {
+    container.innerHTML = `
+      <p class="empty">Es gibt noch keine Übungen.</p>
+      <a href="#/uebungen/neu" class="btn btn-primary">＋ Erste Übung anlegen</a>`;
+    return;
+  }
+
+  const exerciseButtons = active.map((e) => `
+    <label class="choice choice-exercise">
+      <input type="radio" name="exercise" value="${e.id}">
+      <span>
+        <strong>${escapeHtml(e.name)}</strong>
+        <small>Stufe ${e.current_stage}/${e.stages.length}</small>
+      </span>
+    </label>`).join('');
+
+  container.innerHTML = `
+    <form id="quick-form" class="quick-form">
+      <fieldset class="field">
+        <legend>Übung</legend>
+        <div class="choice-grid">${exerciseButtons}</div>
+      </fieldset>
+
+      ${ratingField()}
+      ${distractionField()}
+
+      <details class="more">
+        <summary>Notiz / Zeitpunkt ändern</summary>
+        <div class="stack">
+          ${noteField()}
+          ${timeField()}
+        </div>
+      </details>
+
+      <p class="error" role="alert" id="form-error"></p>
+      <button type="submit" class="btn btn-primary btn-save" disabled>Speichern</button>
+    </form>
+  `;
+
+  const form = container.querySelector('#quick-form');
+  const saveButton = form.querySelector('.btn-save');
+  let timeChanged = false;   // Zeitpunkt nur übernehmen, wenn er geändert wurde
+
+  // Speichern erst möglich, wenn Übung, Bewertung und Ablenkung gewählt sind
+  form.addEventListener('change', (event) => {
+    if (event.target.name === 'trainedAt') timeChanged = true;
+    saveButton.disabled = !(form.exercise.value && form.rating.value && form.distraction.value);
+  });
+
+  form.addEventListener('submit', async (event) => {
+    event.preventDefault();
+    const exercise = active.find((e) => e.id === form.exercise.value);
+    const entry = {
+      id: crypto.randomUUID(),           // auf dem Gerät erzeugt
+      exercise_id: exercise.id,
+      stage_number: exercise.current_stage,
+      member_id: member.id,
+      rating: Number(form.rating.value),
+      distraction: form.distraction.value,
+      note: form.note.value.trim() || null,
+      trained_at: timeChanged && form.trainedAt.value
+        ? new Date(form.trainedAt.value).toISOString()
+        : new Date().toISOString(),
+    };
+
+    saveButton.disabled = true;
+    form.querySelector('#form-error').textContent = '';
+    try {
+      await createEntry(entry);
+      showToast(`✓ Gespeichert: ${exercise.name}`);
+      // Formular leeren für den nächsten Eintrag
+      form.reset();
+      timeChanged = false;
+      form.querySelector('details').open = false;
+      window.scrollTo(0, 0);
+    } catch (err) {
+      form.querySelector('#form-error').textContent = err.message;
+      saveButton.disabled = false;
+    }
+  });
+
+  // Beim Aufklappen zeigt das Zeitfeld "jetzt" (solange nicht selbst geändert)
+  form.querySelector('details').addEventListener('toggle', () => {
+    if (!timeChanged) form.trainedAt.value = toLocalInputValue(new Date());
+  });
+}
+
+// Zuletzt benutzte Übungen oben: erst nach eigener Nutzung, dann nach
+// Nutzung der Familie, dann alphabetisch.
+function sortByLastUsed(exercises, entries, memberId) {
+  const lastOwn = new Map();
+  const lastAny = new Map();
+  for (const entry of entries) {   // entries sind schon neueste zuerst
+    if (!lastAny.has(entry.exercise_id)) lastAny.set(entry.exercise_id, entry.trained_at);
+    if (entry.member_id === memberId && !lastOwn.has(entry.exercise_id)) {
+      lastOwn.set(entry.exercise_id, entry.trained_at);
+    }
+  }
+  const key = (e) => [lastOwn.get(e.id) || '', lastAny.get(e.id) || ''];
+  return [...exercises].sort((a, b) => {
+    const [ownA, anyA] = key(a);
+    const [ownB, anyB] = key(b);
+    if (ownA !== ownB) return ownB.localeCompare(ownA);
+    if (anyA !== anyB) return anyB.localeCompare(anyA);
+    return a.name.localeCompare(b.name, 'de');
+  });
+}

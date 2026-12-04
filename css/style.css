@@ -424,3 +424,192 @@ textarea { resize: vertical; }
 /* Überschriften in Formularen: weniger Abstand (die .stack-Lücke reicht) */
 .stack h3 { margin: 12px 0 0; }
 .stack h3 + p { margin: 0; }
+
+/* ===== Hilfsklasse: nur für Screenreader sichtbar ===== */
+.visually-hidden {
+  position: absolute !important;
+  width: 1px; height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+
+/* ===== Auswahl-Knöpfe (Radio-Buttons als große Knöpfe) ===== */
+fieldset.field {
+  border: none;
+  margin: 0;
+  padding: 0;
+  min-width: 0;
+}
+
+fieldset.field legend {
+  font-weight: 700;
+  font-size: 17px;
+  margin-bottom: 8px;
+  padding: 0;
+}
+
+.choice-row {
+  display: flex;
+  gap: 8px;
+}
+
+.choice-row .choice { flex: 1; }
+
+.choice-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+
+.choice input {
+  position: absolute;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.choice span {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  min-height: 60px;
+  padding: 8px;
+  border: 2px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--surface);
+  color: var(--text);
+  font-weight: 700;
+  text-align: center;
+  cursor: pointer;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+.choice-rating span { font-size: 24px; }
+
+.choice-exercise span { min-height: 72px; line-height: 1.2; }
+.choice-exercise small { font-weight: 500; color: var(--text-muted); margin-top: 4px; }
+
+.choice input:checked + span {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: var(--accent-text);
+}
+.choice input:checked + span small { color: var(--accent-text); }
+.choice input:focus-visible + span { outline: 3px solid var(--text); outline-offset: 2px; }
+
+.scale-hint {
+  display: flex;
+  justify-content: space-between;
+  font-size: 13px;
+  color: var(--text-muted);
+  margin-top: 4px;
+}
+
+/* ===== Schnell-Eintrag ===== */
+.quick-form {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.more summary {
+  min-height: var(--tap);
+  display: flex;
+  align-items: center;
+  color: var(--accent);
+  font-weight: 600;
+  cursor: pointer;
+}
+.more[open] summary { margin-bottom: 8px; }
+
+.btn-save { min-height: 64px; font-size: 20px; }
+
+/* ===== Toast-Meldung ===== */
+.toast {
+  position: fixed;
+  left: 16px;
+  right: 16px;
+  bottom: calc(var(--tabbar-height) + env(safe-area-inset-bottom) + 12px);
+  z-index: 20;
+  padding: 14px 16px;
+  border-radius: var(--radius);
+  background: var(--text);
+  color: var(--bg);
+  font-weight: 700;
+  text-align: center;
+  opacity: 0;
+  transform: translateY(10px);
+  transition: opacity 0.2s, transform 0.2s;
+  pointer-events: none;
+}
+.toast.visible { opacity: 1; transform: none; }
+
+/* ===== Tagebuch ===== */
+.filters {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+
+select {
+  appearance: none;
+  -webkit-appearance: none;
+  background-image: linear-gradient(45deg, transparent 50%, var(--text-muted) 50%),
+                    linear-gradient(135deg, var(--text-muted) 50%, transparent 50%);
+  background-position: calc(100% - 18px) 50%, calc(100% - 12px) 50%;
+  background-size: 6px 6px;
+  background-repeat: no-repeat;
+  padding-right: 32px;
+  font-size: 16px;
+}
+
+.day {
+  margin: 20px 0 0;
+  font-size: 16px;
+  color: var(--text-muted);
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+.list.entries { margin-top: 8px; }
+.entry { gap: 6px; }
+
+.entry-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 8px;
+}
+.entry-time { color: var(--text-muted); font-size: 15px; }
+
+.entry-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 12px;
+  font-size: 15px;
+}
+
+.dots { color: var(--accent); letter-spacing: 2px; font-size: 16px; }
+
+.tag {
+  padding: 2px 10px;
+  border-radius: 999px;
+  border: 1px solid var(--border);
+  font-size: 14px;
+  font-weight: 600;
+}
+.tag-hoch { border-color: var(--danger); color: var(--danger); }
+
+.entry-note { margin: 2px 0 0; white-space: pre-line; }
+.entry-foot { font-size: 14px; }
+.edit-hint { color: var(--accent); font-weight: 600; }
+
+.btn-danger {
+  margin-top: 24px;
+  background: transparent;
+  color: var(--danger);
+  border-color: var(--danger);
+}
