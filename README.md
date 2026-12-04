@@ -1,42 +1,63 @@
 # Kira Training
 
-Gemeinsames Trainingstagebuch für Kira – eine Web-App (PWA) fürs iPhone.
+Gemeinsames Trainingstagebuch der Familie für Kira – eine Web-App (PWA) fürs iPhone.
+
+**App:** <https://kira-training.vercel.app> · **Anleitung für die Familie:** <https://kira-training.vercel.app/anleitung.html>
+
+## Was die App kann
+
+- **Eintragen** – Schnell-Eintrag in unter 10 Sekunden (Übung, Bewertung 1–5, Ablenkung)
+- **Tagebuch** – alle Einträge der Familie, filterbar; eigene ändern/löschen
+- **Übungen** – Übungen mit Stufen und Erklärvideo; Änderungen per Familienabstimmung
+- **Fortschritt** – Trainings pro Person (30 Tage), Wochen-Durchschnitt pro Übung
+- **Offline** – Einträge werden auf dem Gerät gespeichert und später hochgeladen
 
 ## Ordnerstruktur
 
 ```
 kira-training/
-├── index.html             Grundgerüst der Seite (Kopf, Inhalt, Navigation unten)
-├── manifest.webmanifest   App-Name, Icons, Farben (für „Zum Home-Bildschirm")
-├── sw.js                  Service Worker (später: Offline-Betrieb)
-├── css/style.css          Gestaltung, Hell-/Dunkelmodus
-├── js/app.js              Einstieg: Navigation zwischen den Seiten
-└── icons/                 Platzhalter-Icon (Pfote) in mehreren Größen
+├── index.html              Grundgerüst (Kopf, Inhalt, Navigation unten)
+├── anleitung.html          Installationsanleitung für die Familie (ohne Familien-Code!)
+├── manifest.webmanifest    App-Name, Icons, Farben (für „Zum Home-Bildschirm“)
+├── sw.js                   Service Worker: App startet auch offline
+├── css/style.css           Gestaltung, Hell-/Dunkelmodus
+├── js/
+│   ├── app.js              Einstieg: Navigation, Offline-Hinweis, Abstimmungs-Badge
+│   ├── config.js           Supabase-Adresse + öffentlicher Schlüssel
+│   ├── supabase.js         Verbindung zur Datenbank
+│   ├── auth.js             Anmeldung (anonym + Familien-Code + Name)
+│   ├── data.js             alle Datenbankzugriffe, Offline-Warteschlange, Sync
+│   ├── store.js            Speicher auf dem Gerät (IndexedDB)
+│   ├── stage-hint.js       Regel für „bereit für die nächste Stufe?“
+│   ├── utils.js            kleine Helfer
+│   ├── vendor/             supabase-js und Chart.js (lokal gebündelt)
+│   └── views/              eine Datei pro Seite
+├── supabase/               Datenbank: schema.sql + Updates + Vorlage für die Familie
+├── videos/                 Erklärvideos + wie man neue erstellt (siehe videos/README.md)
+└── docs/trainingsplan.md   Trainingsplan für Kira (Regeln, Signalwörter, Bewertung)
 ```
 
-Später kommen dazu: `js/views/` (eine Datei pro Seite) und `supabase/schema.sql` (Datenbank).
+## Veröffentlichen
+
+Die App liegt auf **Vercel** und ist mit diesem GitHub-Repository verbunden:
+jeder Push auf `main` wird nach ca. einer Minute automatisch veröffentlicht.
+Es gibt keinen Build-Schritt – Vercel liefert die Dateien einfach aus.
+
+Nach Änderungen an Dateien, die offline verfügbar sein sollen: in `sw.js`
+die Datei in `APP_FILES` eintragen und `CACHE` hochzählen (z. B. `kira-app-v6`).
 
 ## Lokal starten
 
-Die App braucht einen kleinen Webserver (direktes Öffnen der Datei per Doppelklick
-funktioniert wegen der ES-Module und des Service Workers nicht).
-
-Im Ordner `kira-training` eine der beiden Varianten:
-
 ```bash
 python3 -m http.server 8000
-# oder
-npx serve -l 8000
 ```
 
-Dann im Browser öffnen: <http://localhost:8000>
+Dann <http://localhost:8000> öffnen. (Direktes Öffnen der Datei geht wegen der
+ES-Module und des Service Workers nicht.) Die lokale Version nutzt dieselbe
+Datenbank wie die echte App.
 
-## Auf dem iPhone im WLAN testen (optional)
+## Datenbank
 
-1. Server wie oben starten.
-2. IP-Adresse des Computers herausfinden (Mac: Systemeinstellungen → WLAN → Details).
-3. Auf dem iPhone in Safari `http://<IP-Adresse>:8000` öffnen.
-
-Hinweis: Ohne HTTPS läuft der Service Worker auf dem iPhone nicht – das ist erst
-nach der Veröffentlichung auf Vercel (Schritt 9) der Fall. Layout und Navigation
-lassen sich aber schon so prüfen.
+Supabase. Das komplette Schema steht in `supabase/schema.sql`
+(Tabellen, Zugriffsregeln, Funktionen für Anmeldung und Abstimmungen).
+Der Familien-Code steht absichtlich nirgends im Repository.

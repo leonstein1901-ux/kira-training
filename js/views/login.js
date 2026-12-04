@@ -14,6 +14,7 @@ export function renderLogin(container, onDone) {
       <section class="login">
         <div class="login-logo" aria-hidden="true">🐾</div>
         <h2>Willkommen bei Kira Training</h2>
+        ${installHint()}
         <form id="code-form" class="stack">
           <label for="code">Familien-Code</label>
           <input id="code" name="code" type="text" required value="${escapeHtml(previousCode)}"
@@ -88,4 +89,19 @@ export function renderLogin(container, onDone) {
 // Alle Knöpfe/Felder sperren, während wir auf den Server warten
 function setBusy(element, busy) {
   element.querySelectorAll('button, input').forEach((el) => { el.disabled = busy; });
+}
+
+// Auf dem iPhone in Safari (noch nicht als App vom Home-Bildschirm geöffnet):
+// erst installieren, dann anmelden – Safari und die App haben getrennte Speicher.
+function installHint() {
+  const isIos = /iPhone|iPad|iPod/.test(navigator.userAgent)
+    || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+  const isApp = navigator.standalone === true || matchMedia('(display-mode: standalone)').matches;
+  if (!isIos || isApp) return '';
+  return `
+    <div class="stage-hint">
+      <p><strong>📲 Erst aufs iPhone holen, dann anmelden</strong><br>
+      Unten auf ⋯ → Teilen → „Zum Home-Bildschirm“. Danach die App über das Pfoten-Symbol öffnen und dort anmelden.</p>
+      <a href="anleitung.html" class="btn btn-secondary">Schritt-für-Schritt-Anleitung</a>
+    </div>`;
 }

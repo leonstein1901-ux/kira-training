@@ -81,6 +81,10 @@ async function renderList(container) {
         <summary>Archiv (${archived.length})</summary>
         <ul class="list">${archived.map((e) => exerciseItem(e)).join('')}</ul>
       </details>` : ''}
+
+    <p class="muted small center">
+      <a href="anleitung.html">📲 Anleitung: App aufs iPhone holen</a> – zum Weiterschicken an die Familie
+    </p>
   `;
 }
 

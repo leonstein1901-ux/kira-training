@@ -725,3 +725,6 @@ select {
 .stage-hint p:last-child { margin: 0; }
 .stage-hint .hint-actions { display: grid; grid-template-columns: 2fr 1fr; gap: 10px; }
 .hint-tag { display: block; margin-top: 4px; color: var(--accent); font-size: 14px; font-weight: 600; }
+
+.center { text-align: center; margin-top: 28px; }
+.center a { color: var(--accent); }

@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Kira Training aufs iPhone holen</title>
+  <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#111418" media="(prefers-color-scheme: dark)">
+  <meta name="color-scheme" content="light dark">
+  <link rel="icon" href="icons/icon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="css/style.css">
+  <!-- Diese Seite ist absichtlich ohne JavaScript: einfach zum Lesen und Weiterschicken.
+       Der Familien-Code steht hier NICHT drin – den gibt es persönlich. -->
+  <style>
+    .guide { max-width: 560px; margin: 0 auto; padding: calc(env(safe-area-inset-top) + 20px) 18px 48px; }
+    .guide h1 { font-size: 28px; margin: 8px 0 4px; }
+    .guide h2 { font-size: 21px; margin: 32px 0 12px; }
+    .guide .lead { color: var(--text-muted); margin: 0 0 20px; }
+    .steps { list-style: none; padding: 0; margin: 0; counter-reset: step; display: flex; flex-direction: column; gap: 12px; }
+    .steps > li {
+      counter-increment: step; position: relative;
+      background: var(--surface); border-radius: var(--radius); padding: 14px 16px 14px 60px;
+    }
+    .steps > li::before {
+      content: counter(step); position: absolute; left: 14px; top: 14px;
+      width: 32px; height: 32px; border-radius: 50%;
+      background: var(--accent); color: var(--accent-text);
+      font-weight: 700; text-align: center; line-height: 32px;
+    }
+    .steps p { margin: 4px 0 0; color: var(--text-muted); font-size: 16px; }
+    .key {
+      display: inline-flex; align-items: center; gap: 4px; padding: 1px 8px;
+      border: 1.5px solid var(--border); border-radius: 8px; background: var(--bg);
+      font-weight: 600; white-space: nowrap;
+    }
+    .key svg { width: 18px; height: 18px; }
+    .warn { border: 2px solid var(--accent); border-radius: var(--radius); padding: 14px 16px; margin: 16px 0; }
+    .warn p { margin: 6px 0 0; }
+    .faq details { background: var(--surface); border-radius: var(--radius); margin-bottom: 10px; }
+    .faq summary { min-height: var(--tap); padding: 12px 16px; font-weight: 600; cursor: pointer; }
+    .faq details > p, .faq details > ul { margin: 0; padding: 0 16px 14px; color: var(--text-muted); }
+    .faq details > ul { padding-left: 36px; }
+    .tour { padding-left: 22px; }
+    .tour li { margin: 6px 0; }
+    .open-app { margin-top: 28px; }
+  </style>
+</head>
+<body>
+  <main class="guide">
+    <div class="login-logo" aria-hidden="true">🐾</div>
+    <h1>Kira Training aufs iPhone holen</h1>
+    <p class="lead">Unser gemeinsames Trainingstagebuch für Kira. Einmal einrichten dauert etwa 2 Minuten.</p>
+
+    <div class="warn">
+      <strong>Du brauchst den Familien-Code.</strong>
+      <p>Den bekommst du von Leon persönlich. Bitte nicht weitergeben – wer ihn hat, kommt in unser Tagebuch.</p>
+    </div>
+
+    <h2>So geht's</h2>
+    <ol class="steps">
+      <li>
+        <strong>Den Link in Safari öffnen</strong>
+        <p><strong>kira-training.vercel.app</strong> – kam der Link per WhatsApp o. Ä., erst auf
+          <span class="key">In Safari öffnen</span> tippen (oder auf das Kompass-Symbol).</p>
+      </li>
+      <li>
+        <strong>Teilen-Menü öffnen</strong>
+        <p>Unten auf <span class="key">⋯</span> (drei Punkte) und dann auf
+          <span class="key"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12"/><path d="M8 7l4-4 4 4"/><path d="M6 11H5a1 1 0 0 0-1 1v8a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-8a1 1 0 0 0-1-1h-1"/></svg> Teilen</span>.
+          Bei älteren iPhones ist das Teilen-Symbol direkt unten in der Mitte.</p>
+      </li>
+      <li>
+        <strong>„Zum Home-Bildschirm“ wählen</strong>
+        <p>Etwas nach unten wischen, evtl. auf <span class="key">Mehr</span> tippen.
+          Steht dort ein Schalter „Als Web-App öffnen“: eingeschaltet lassen.
+          Dann oben rechts <span class="key">Hinzufügen</span>.</p>
+      </li>
+      <li>
+        <strong>Die App über das neue Pfoten-Symbol öffnen</strong>
+        <p>Auf dem Home-Bildschirm ist jetzt „Kira“. Safari kannst du schließen – ab jetzt immer über das Symbol öffnen.</p>
+      </li>
+      <li>
+        <strong>Familien-Code eingeben</strong>
+        <p>Groß-/Kleinschreibung ist egal.</p>
+      </li>
+      <li>
+        <strong>Deinen Namen wählen</strong>
+        <p>Steht dein Name schon da, einfach antippen. Sonst unten deinen Vornamen eingeben.
+          Auf jedem Gerät immer <strong>denselben Namen</strong> nehmen – dann gehören alle Einträge zu dir.</p>
+      </li>
+    </ol>
+
+    <div class="warn">
+      <strong>Wichtig: erst zum Home-Bildschirm, dann anmelden.</strong>
+      <p>Das iPhone trennt Safari und die App. Wer sich in Safari anmeldet, muss es in der App noch einmal machen (geht aber ohne Probleme).</p>
+    </div>
+
+    <h2>Kurzer Rundgang</h2>
+    <ul class="tour">
+      <li><strong>＋ Eintragen</strong> – direkt nach dem Training: Übung, wie lief's (1–5), Ablenkung, Speichern. Unter 10 Sekunden.</li>
+      <li><strong>☰ Tagebuch</strong> – alle Einträge der Familie. Eigene kannst du antippen, ändern oder löschen.</li>
+      <li><strong>◎ Übungen</strong> – alle Übungen mit Stufen und kurzem Erklärvideo (mit Ton). Oben: Trainingsplan und Abstimmungen.</li>
+      <li><strong>↗ Fortschritt</strong> – wer wie oft trainiert hat und wie es pro Woche lief.</li>
+      <li><strong>🗳️ Abstimmungen</strong> – Stufe hoch, Übung ändern oder archivieren entscheidet die Familie gemeinsam (3 Tage Zeit, Mehrheit gewinnt, Gleichstand = bleibt wie es ist). Eine rote Zahl am Tab Übungen heißt: Es wartet eine Abstimmung auf dich.</li>
+    </ul>
+
+    <h2>Fragen</h2>
+    <div class="faq">
+      <details>
+        <summary>Geht das auch ohne Internet?</summary>
+        <p>Ja. Einträge werden auf dem iPhone gespeichert und automatisch hochgeladen, sobald wieder Netz da ist (oben steht dann „wartet auf Upload“). Videos, neue Übungen und Abstimmungen brauchen Internet.</p>
+      </details>
+      <details>
+        <summary>Ich habe aus Versehen den falschen Namen gewählt.</summary>
+        <p>Oben rechts auf den Namen tippen → anderen Namen wählen.</p>
+      </details>
+      <details>
+        <summary>Die App fragt plötzlich wieder nach dem Code.</summary>
+        <p>Einfach Code eingeben und denselben Namen antippen wie vorher. Es geht nichts verloren – alles liegt sicher in der Datenbank.</p>
+      </details>
+      <details>
+        <summary>Ich habe ein neues iPhone / die App gelöscht.</summary>
+        <p>Wie oben neu einrichten und denselben Namen antippen. Nur Einträge, die ohne Internet gemacht und noch nicht hochgeladen waren, wären weg – also vor dem Löschen kurz mit Internet öffnen.</p>
+      </details>
+      <details>
+        <summary>Wie bekomme ich die neueste Version?</summary>
+        <p>Passiert von selbst. Falls etwas alt aussieht: App ganz schließen (vom unteren Rand hochwischen und die App nach oben wegschieben) und neu öffnen.</p>
+      </details>
+      <details>
+        <summary>Das Video hat keinen Ton.</summary>
+        <p>Den Stummschalter an der Seite des iPhones prüfen und lauter drehen.</p>
+      </details>
+      <details>
+        <summary>Was bedeuten die Bewertungen 1–5?</summary>
+        <ul>
+          <li><strong>5</strong> – locker, nimmt Futter, macht es ohne Hilfe</li>
+          <li><strong>4</strong> – bemerkt den Reiz, lässt sich in 3 Sekunden ansprechen, nimmt Futter</li>
+          <li><strong>3</strong> – fixiert kurz, wird steif, braucht Hilfe, nimmt aber noch Futter</li>
+          <li><strong>2</strong> – winselt oder zieht, nimmt Futter nur zögerlich</li>
+          <li><strong>1</strong> – bellt oder stürmt los, nimmt kein Futter (zu viel für Kira)</li>
+        </ul>
+        <p>Mehr dazu im Trainingsplan (Übungen → „Trainingsplan lesen“).</p>
+      </details>
+    </div>
+
+    <a href="./" class="btn btn-primary open-app">🐾 Zur App</a>
+  </main>
+</body>
+</html>

@@ -6,7 +6,7 @@
 // Daten von Supabase laufen NICHT hier durch – die speichert die App selbst
 // (IndexedDB, siehe js/store.js). Videos werden nicht gespeichert (zu groß).
 
-const CACHE = 'kira-app-v4';
+const CACHE = 'kira-app-v5';
 const NETWORK_TIMEOUT_MS = 4000;
 
 // Diese Dateien werden bei der Installation sofort gespeichert.
@@ -14,6 +14,7 @@ const NETWORK_TIMEOUT_MS = 4000;
 const APP_FILES = [
   './',
   'index.html',
+  'anleitung.html',
   'manifest.webmanifest',
   'css/style.css',
   'icons/icon.svg',
