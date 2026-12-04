@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <!-- viewport-fit=cover: App nutzt den ganzen iPhone-Bildschirm (auch hinter der "Notch") -->
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Kira Training</title>
+
+  <!-- Farben der Statusleiste / des Browsers, passend zu Hell- und Dunkelmodus -->
+  <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#111418" media="(prefers-color-scheme: dark)">
+  <meta name="color-scheme" content="light dark">
+
+  <!-- PWA: Manifest und Icons -->
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="icons/icon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+
+  <!-- iPhone: als Vollbild-App starten, wenn vom Home-Bildschirm geöffnet -->
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="apple-mobile-web-app-title" content="Kira">
+
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <header class="app-header">
+    <h1 id="page-title">Kira Training</h1>
+  </header>
+
+  <!-- Hier wird der Inhalt der jeweiligen Seite eingesetzt (siehe js/app.js) -->
+  <main id="view" class="app-main" tabindex="-1"></main>
+
+  <!-- Navigation unten -->
+  <nav class="tabbar" aria-label="Hauptnavigation">
+    <a href="#/eintragen" data-route="eintragen">
+      <span class="tab-icon" aria-hidden="true">＋</span>
+      <span>Eintragen</span>
+    </a>
+    <a href="#/tagebuch" data-route="tagebuch">
+      <span class="tab-icon" aria-hidden="true">☰</span>
+      <span>Tagebuch</span>
+    </a>
+    <a href="#/uebungen" data-route="uebungen">
+      <span class="tab-icon" aria-hidden="true">◎</span>
+      <span>Übungen</span>
+      <!-- Badge für offene Abstimmungen (kommt in Schritt 8) -->
+      <span class="badge" id="vote-badge" hidden>0</span>
+    </a>
+    <a href="#/fortschritt" data-route="fortschritt">
+      <span class="tab-icon" aria-hidden="true">↗</span>
+      <span>Fortschritt</span>
+    </a>
+  </nav>
+
+  <script type="module" src="js/app.js"></script>
+</body>
+</html>
