@@ -44,7 +44,9 @@ export function loadExercises() {
   return withCache('exercises', async () => {
     const { data, error } = await supabase
       .from('exercises')
-      .select('id, name, description, current_stage, archived, video_url, created_at, created_by, stages(number, title, description)')
+      // "*" statt einzelner Spalten: So läuft die App auch, solange ein
+      // Datenbank-Update (z. B. update_04) noch nicht ausgeführt wurde.
+      .select('*, stages(number, title, description)')
       .order('name');
     if (error) throw error;
     for (const exercise of data) exercise.stages.sort((a, b) => a.number - b.number);

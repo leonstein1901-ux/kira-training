@@ -57,9 +57,13 @@ create table exercises (
   current_stage  int  not null default 1 check (current_stage >= 1),
   archived       boolean not null default false,
   video_url      text,                          -- Erklärvideo, z. B. "videos/decke.mp4"
+  category       text,                          -- z. B. 'Denkspiel', sonst leer
+  slug           text,                          -- fester Kurzname vorgefertigter Übungen
+  details        jsonb,                         -- {duration, material[], setup[], safety}
   created_by     uuid references members(id) on delete set null,
   created_at     timestamptz not null default now()
 );
+create unique index exercises_dog_slug on exercises (dog_id, slug);
 
 create table stages (
   id           uuid primary key default gen_random_uuid(),

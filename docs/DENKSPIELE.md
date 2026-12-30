@@ -1,6 +1,6 @@
 # Kira Training: Übungspaket „Denkspiele“
 
-Auftrag zur Umsetzung durch Claude Code. Noch nicht in der App.
+Umgesetzt im Zweig `denkspiele`. Vor dem Veröffentlichen `supabase/update_04_denkspiele.sql` im Supabase SQL Editor ausführen.
 
 ## Auftrag an Claude Code
 
@@ -18,11 +18,11 @@ Baue die 7 Denkspiele unten als vorgefertigte Übungen in die App ein.
 
 ## Fertig, wenn
 
-- [ ] alle 7 Denkspiele mit je 3 Stufen in der App stehen
-- [ ] der Filter funktioniert
-- [ ] ein Eintrag zu einem Denkspiel gespeichert werden kann, auch offline
-- [ ] nach zweimaligem Seed immer noch genau 7 Denkspiele da sind
-- [ ] die Detailansicht auf dem iPhone ohne seitliches Scrollen lesbar ist
+- [x] alle 7 Denkspiele mit je 3 Stufen in der App stehen
+- [x] der Filter funktioniert
+- [x] ein Eintrag zu einem Denkspiel gespeichert werden kann, auch offline
+- [x] nach zweimaligem Seed immer noch genau 7 Denkspiele da sind
+- [x] die Detailansicht auf dem iPhone ohne seitliches Scrollen lesbar ist
 
 ## Daten
 

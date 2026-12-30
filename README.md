@@ -9,6 +9,7 @@ Gemeinsames Trainingstagebuch der Familie für Kira – eine Web-App (PWA) fürs
 - **Eintragen** – Schnell-Eintrag in unter 10 Sekunden (Übung, Bewertung 1–5, Ablenkung)
 - **Tagebuch** – alle Einträge der Familie, filterbar; eigene ändern/löschen
 - **Übungen** – Übungen mit Stufen und Erklärvideo; Änderungen per Familienabstimmung
+- **Denkspiele** – 7 fertige Spiele für drinnen mit Material, Aufbau und Sicherheitshinweis (Filter unter „Übungen“)
 - **Fortschritt** – Trainings pro Person (30 Tage), Wochen-Durchschnitt pro Übung
 - **Offline** – Einträge werden auf dem Gerät gespeichert und später hochgeladen
 
@@ -44,7 +45,7 @@ jeder Push auf `main` wird nach ca. einer Minute automatisch veröffentlicht.
 Es gibt keinen Build-Schritt – Vercel liefert die Dateien einfach aus.
 
 Nach Änderungen an Dateien, die offline verfügbar sein sollen: in `sw.js`
-die Datei in `APP_FILES` eintragen und `CACHE` hochzählen (z. B. `kira-app-v6`).
+die Datei in `APP_FILES` eintragen und `CACHE` hochzählen (z. B. `kira-app-v8`).
 
 ## Lokal starten
 

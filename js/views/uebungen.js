@@ -14,6 +14,9 @@ import { escapeHtml, showToast } from '../utils.js';
 import { stageUpReady, HINT_COUNT } from '../stage-hint.js';
 import { renderAbstimmungen, proposalCard, bindVoteButtons, waitingForMe } from './abstimmungen.js';
 
+const DENKSPIEL = 'Denkspiel';
+let onlyGames = false;   // Filter der Übersicht, bleibt beim Zurückgehen erhalten
+
 export async function renderUebungen(container, params) {
   const [sub, action] = params;
   if (sub === 'neu') return renderNewForm(container);
@@ -59,6 +62,10 @@ async function renderList(container) {
   const active = exercises.filter((e) => !e.archived);
   const archived = exercises.filter((e) => e.archived);
 
+  // Filter nur zeigen, wenn es aktive Denkspiele gibt
+  const hasGames = active.some((e) => e.category === DENKSPIEL);
+  if (!hasGames) onlyGames = false;
+
   container.innerHTML = `
     <a href="https://github.com/leonstein1901-ux/kira-training/blob/main/docs/trainingsplan.md"
        class="plan-link" target="_blank" rel="noopener">
@@ -72,20 +79,44 @@ async function renderList(container) {
     </a>
     <a href="#/uebungen/neu" class="btn btn-primary">＋ Neue Übung</a>
 
-    ${active.length === 0
-      ? `<p class="empty">Noch keine Übungen. Leg die erste an!</p>`
-      : `<ul class="list">${active.map((e) => exerciseItem(e, ready(e))).join('')}</ul>`}
-
-    ${archived.length > 0 ? `
-      <details class="archive">
-        <summary>Archiv (${archived.length})</summary>
-        <ul class="list">${archived.map((e) => exerciseItem(e)).join('')}</ul>
-      </details>` : ''}
+    ${hasGames ? `
+      <fieldset class="field list-filter">
+        <legend class="visually-hidden">Übungen filtern</legend>
+        <div class="choice-row">
+          <label class="choice"><input type="radio" name="category" value="" ${onlyGames ? '' : 'checked'}><span>Alle</span></label>
+          <label class="choice"><input type="radio" name="category" value="${DENKSPIEL}" ${onlyGames ? 'checked' : ''}><span>Denkspiele</span></label>
+        </div>
+      </fieldset>` : ''}
+    <div id="exercise-lists"></div>
 
     <p class="muted small center">
       <a href="anleitung.html">📲 Anleitung: App aufs iPhone holen</a> – zum Weiterschicken an die Familie
     </p>
   `;
+
+  const drawLists = () => {
+    const visible = (e) => !onlyGames || e.category === DENKSPIEL;
+    const shown = active.filter(visible);
+    const shownArchive = archived.filter(visible);
+    container.querySelector('#exercise-lists').innerHTML = `
+      ${shown.length === 0
+        ? `<p class="empty">Noch keine Übungen. Leg die erste an!</p>`
+        : `<ul class="list">${shown.map((e) => exerciseItem(e, ready(e))).join('')}</ul>`}
+
+      ${shownArchive.length > 0 ? `
+        <details class="archive">
+          <summary>Archiv (${shownArchive.length})</summary>
+          <ul class="list">${shownArchive.map((e) => exerciseItem(e)).join('')}</ul>
+        </details>` : ''}
+    `;
+  };
+  drawLists();
+  container.querySelectorAll('[name="category"]').forEach((input) => {
+    input.addEventListener('change', () => {
+      onlyGames = input.value === DENKSPIEL;
+      drawLists();
+    });
+  });
 }
 
 function exerciseItem(exercise, stageUpHint = false) {
@@ -112,6 +143,18 @@ export function stageSteps(exercise) {
     return `<span class="stage-step ${cls}"></span>`;
   }).join('');
   return `<span class="stage-steps" aria-hidden="true" style="--steps:${exercise.stages.length}">${steps}</span>`;
+}
+
+// Dauer, Sicherheitshinweis, Material und Aufbau (nur bei Übungen mit "details")
+function detailsHtml(details) {
+  if (!details) return '';
+  const items = (list) => list.map((text) => `<li>${escapeHtml(text)}</li>`).join('');
+  return `
+    ${details.duration ? `<p class="muted">Dauer: ${escapeHtml(details.duration)}</p>` : ''}
+    ${details.safety ? `<p class="notice safety"><strong>⚠️ Sicherheit</strong><br>${escapeHtml(details.safety)}</p>` : ''}
+    ${details.material?.length ? `<h3>Material</h3><ul class="detail-list">${items(details.material)}</ul>` : ''}
+    ${details.setup?.length ? `<h3>Aufbau</h3><ol class="detail-list">${items(details.setup)}</ol>` : ''}
+  `;
 }
 
 // ---------------------------------------------------------------------
@@ -162,6 +205,7 @@ async function renderDetail(container, id) {
 
     <p class="big-stage">${stageLabel(exercise)}</p>
     ${exercise.description ? `<p class="prewrap">${escapeHtml(exercise.description)}</p>` : ''}
+    ${detailsHtml(exercise.details)}
 
     <h3>Stufen</h3>
     <ol class="stages">${stagesHtml}</ol>
