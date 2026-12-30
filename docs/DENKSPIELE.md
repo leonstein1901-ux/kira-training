@@ -13,6 +13,7 @@ Baue die 7 Denkspiele unten als vorgefertigte Übungen in die App ein.
 5. Die Detailansicht zeigt Material, Aufbau, Stufen und Sicherheitshinweis. Der Sicherheitshinweis ist immer sichtbar, nicht eingeklappt.
 6. Alles andere läuft wie bei normalen Übungen: Bewertung 1 bis 5, Ablenkungslevel, wer trainiert hat, Notiz, Offline-Speicherung, Vorschlag zum Stufenaufstieg mit Abstimmung.
 7. Prüfe, ob es schon eine Übung zur Nasenarbeit gibt, die sich mit der „Leckerli-Suche“ überschneidet, und frag Leon dann, welche bleiben soll.
+   **Entschieden (30.12.2026):** Beide bleiben – „Leckerli-Suche“ als Denkspiel für drinnen, „Nasenarbeit & Futtersuche“ für draußen und Begegnungen.
 8. Geänderte App-Dateien: `CACHE` in `sw.js` hochzählen.
 9. Kein Timer und keine Streaks. Die Dauer ist nur ein Text.
 
