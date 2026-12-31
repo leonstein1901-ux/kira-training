@@ -6,6 +6,10 @@ Anleitung ab. Sie erstellt Videos für neue Übungen und erneuert Videos, deren
 
 ## Ablauf
 
+0. **Schreibzugriff holen:** Zuerst das Repository `leonstein1901-ux/kira-training` mit
+   Schreibrecht anhängen (Werkzeug `add_repo`, `access: "push"`). Ohne das lehnt GitHub
+   den Push mit 403 ab. Klappt das nicht: nichts bauen, mit Hinweis beenden.
+
 1. **Prüfen:** `python3 videos/src/check.py`
    - `"todo": []` → nichts zu tun. **Sofort beenden**, nichts committen.
    - Sonst für jeden Eintrag weiter mit Schritt 2.
@@ -27,6 +31,9 @@ Anleitung ab. Sie erstellt Videos für neue Übungen und erneuert Videos, deren
      (ElevenLabs Free: 10.000 Zeichen/Monat).
 
 3. **Bauen:** `python3 videos/src/build.py <slug> [<slug> …]` → erzeugt `videos/<slug>.mp4`.
+   **Immer nacheinander bauen, nie mehrere Aufrufe gleichzeitig** (keine Hintergrund-Jobs,
+   keine Subagenten) – sonst lehnt ElevenLabs mit 429 ab. Bei kurzem 429 wartet `tts.py`
+   selbst und versucht es bis zu 3-mal erneut.
 
 4. **Ein Bild prüfen:** mit ffmpeg ein Standbild aus der Mitte ziehen und ansehen
    (Text lesbar, nichts abgeschnitten).
@@ -40,8 +47,10 @@ Anleitung ab. Sie erstellt Videos für neue Übungen und erneuert Videos, deren
 
 ## Wenn etwas schiefgeht
 
-- **ElevenLabs-Kontingent leer / Fehler 401/402/429:** nichts committen, kein `--publish`,
-  abbrechen. Morgen wird es erneut versucht.
+- **ElevenLabs-Kontingent leer / Fehler 401/402, oder 429 auch nach den Wiederholungen:**
+  nichts committen, kein `--publish`, abbrechen. Morgen wird es erneut versucht.
+- **Push endgültig abgelehnt (403):** auf keinen Fall `--publish` – sonst zeigt die App
+  Videos, die es online nicht gibt. Abbrechen und in der Abschlussmeldung sagen.
 - **ffmpeg fehlt:** `apt-get install -y ffmpeg`
 - **Push abgelehnt:** `git pull --rebase origin main`, dann erneut pushen.
 - Ein Video, das nicht gebaut werden kann, nicht ewig wiederholen: nach dem Abbruch

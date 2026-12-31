@@ -156,4 +156,76 @@ VIDEOS = [
    "say": "Und das Such wird später zur Strategie, wenn draußen ein Hund auftaucht."},
   {"type": "stages"}, {"type": "outro"},
  ]},
+
+# ----- Denkspiele (Kategorie "Denkspiel", update_04) -----
+{
+ "slug": "flaschendrehen", "exercise": "Flaschendrehen", "kicker": "Denkspiel",
+ "scenes": [
+  {"type": "title", "say": "Flaschendrehen. Ein Denkspiel aus drei leeren Plastikflaschen."},
+  {"type": "bullets", "items": [("🧴", "Loch seitlich, Kanten abkleben"), ("🪢", "Schnur straff auf Nasenhöhe"), ("🍖", "Leckerlis einfüllen")],
+   "say": "Die Flaschen hängen quer an einer straffen Schnur. Dreht Kira sie mit der Nase, fallen Leckerlis heraus."},
+  {"type": "rule", "text": "Nur unter Aufsicht – angekaute Flaschen sofort wegwerfen.",
+   "say": "Nur unter Aufsicht spielen, und angekaute Flaschen sofort wegwerfen."},
+  {"type": "stages"}, {"type": "outro"},
+ ]},
+{
+ "slug": "schnueffelkarton", "exercise": "Schnüffelkarton", "kicker": "Denkspiel",
+ "scenes": [
+  {"type": "title", "say": "Schnüffelkarton. Suchen, wühlen, finden."},
+  {"type": "statement", "big": "Papier + Leckerlis", "small": "locker in einen Karton",
+   "say": "Knüll Papier locker in einen Karton und versteck Leckerlis dazwischen. Kira darf wühlen."},
+  {"type": "rule", "text": "Zerfetzen ja, Papier fressen nein.",
+   "say": "Zerfetzen ist in Ordnung. Frisst sie Papier, ist das Spiel vorbei."},
+  {"type": "stages"}, {"type": "outro"},
+ ]},
+{
+ "slug": "muffinblech", "exercise": "Muffinblech", "kicker": "Denkspiel",
+ "scenes": [
+  {"type": "title", "say": "Muffinblech. Unter welchem Ball liegt das Leckerli?"},
+  {"type": "statement", "big": "Ball weg = Leckerli", "small": "Kira lernt, Bälle anzuheben",
+   "say": "Leckerlis in die Mulden, Bälle obendrauf. Kira lernt, die Bälle mit der Nase wegzuschieben."},
+  {"type": "rule", "text": "Bälle zu groß zum Verschlucken.",
+   "say": "Wichtig: Die Bälle müssen zu groß zum Verschlucken sein."},
+  {"type": "stages"}, {"type": "outro"},
+ ]},
+{
+ "slug": "handtuchrolle", "exercise": "Handtuchrolle", "kicker": "Denkspiel",
+ "scenes": [
+  {"type": "title", "say": "Handtuchrolle. Auspacken macht müde."},
+  {"type": "bullets", "items": [("🧺", "Handtuch flach hinlegen"), ("🍖", "Leckerlis verteilen"), ("🌀", "aufrollen")],
+   "say": "Leckerlis aufs Handtuch, dann aufrollen. Kira rollt es mit Nase und Pfoten wieder auf."},
+  {"type": "rule", "text": "Beißt Kira Stücke heraus: Spiel beenden.",
+   "say": "Beißt sie Stücke heraus, beendest du das Spiel ruhig."},
+  {"type": "stages"}, {"type": "outro"},
+ ]},
+{
+ "slug": "huetchenspiel", "exercise": "Hütchenspiel", "kicker": "Denkspiel",
+ "scenes": [
+  {"type": "title", "say": "Hütchenspiel. Welcher Becher ist es?"},
+  {"type": "statement", "big": "Anstupsen = Becher hoch", "small": "erst ein Becher, dann drei",
+   "say": "Kira sieht zu, wie du ein Leckerli unter einen Becher legst. Stupst sie den richtigen an, hebst du ihn hoch."},
+  {"type": "rule", "text": "Nur stabile Becher – kein Glas, keine Keramik.",
+   "say": "Nimm stabile Becher, nichts aus Glas oder Keramik."},
+  {"type": "stages"}, {"type": "outro"},
+ ]},
+{
+ "slug": "leckerli-suche", "exercise": "Leckerli-Suche", "kicker": "Denkspiel",
+ "scenes": [
+  {"type": "title", "say": "Leckerli-Suche. Die Nase arbeitet, der Kopf wird ruhig."},
+  {"type": "bullets", "items": [("🪑", "Kira wartet"), ("🙈", "Leckerlis verstecken"), ("👃", "„Such!“")],
+   "say": "Kira wartet, du versteckst Leckerlis, dann gibst du sie mit Such frei."},
+  {"type": "rule", "text": "Leckerlis mitzählen – nichts bei Kabeln oder Putzmitteln.",
+   "say": "Zähl mit, damit keins liegen bleibt, und versteck nichts bei Kabeln oder Putzmitteln."},
+  {"type": "stages"}, {"type": "outro"},
+ ]},
+{
+ "slug": "spielzeug-namen", "exercise": "Spielzeug beim Namen", "kicker": "Denkspiel",
+ "scenes": [
+  {"type": "title", "say": "Spielzeug beim Namen. Kira lernt Wörter."},
+  {"type": "statement", "big": "Ein Name pro Spielzeug", "small": "alle sagen dasselbe Wort",
+   "say": "Gib einem Spielzeug einen festen Namen, und alle in der Familie benutzen genau dieses Wort."},
+  {"type": "rule", "text": "Fehler? Nicht schimpfen – einfach neu versuchen.",
+   "say": "Greift Kira daneben, nicht schimpfen. Einfach neu versuchen."},
+  {"type": "stages"}, {"type": "outro"},
+ ]},
 ]
